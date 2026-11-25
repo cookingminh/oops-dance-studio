@@ -384,6 +384,26 @@ Ví dụ (dữ liệu demo): *Lê Khánh Linh* học nốt "Super Shy" ở K-pop
     (chuyển khoản hoặc tiền mặt). Phần studio giữ lại được tính vào doanh thu.
 - Lịch lớp và buổi học bù tự chặn phòng, nhưng chỉ trong thời gian lớp chạy. **Buổi lớp đã huỷ thì phòng trống** và
   có thể cho đặt; khi đó buổi huỷ không mở lại được nữa (báo trùng phòng).
+- **Khách vãng lai** (không có tài khoản): trong *Đặt phòng mới* chọn *Khách vãng lai*, nhập tên và số điện thoại.
+  Lượt đặt có mã chuyển khoản như mọi lượt khác.
+
+### Thuê định kỳ (staff)
+
+- *Đặt phòng mới* → bật *Lặp lại* → *Hằng tuần*: chọn các thứ trong tuần, giờ (cùng giờ mọi buổi, hoặc mỗi thứ một
+  giờ), thời gian thuê (**4 / 8 / 12 tuần, hoặc đến một ngày, tối đa 1 năm**), giảm giá cho cả chuỗi (% hoặc số tiền
+  mỗi buổi, bắt buộc ghi lý do).
+- Lịch tháng bên cạnh form cho thấy từng buổi; ngày trùng thì chọn: phòng khác còn trống hôm đó, đổi giờ, hoặc bỏ qua.
+- Bấm *Đặt N buổi*: hệ thống tạo **sẵn mọi buổi** trong khoảng đã chọn, mỗi buổi là một lượt đặt thường (nhãn
+  *Định kỳ*) và **giữ phòng ngay**: người khác không đặt được các giờ đó.
+- Thu tiền **theo tháng**: mỗi tháng một mã QR; tiền về được chia vào các buổi trong tháng, buổi sớm trước. Tiền mặt:
+  *Thu tại quầy*. Thôi thuê: *Huỷ N buổi còn lại* (khách huỷ thì hoàn theo chính sách, studio huỷ thì hoàn hết).
+- Hiện **chưa có**: tự gia hạn khi hết hạn, nhắc gia hạn, tự nhả các buổi khi khách chưa đóng tiền tháng sau (phòng
+  vẫn bị giữ tới khi staff huỷ).
+- **Chờ studio chốt**: giữ chỗ trước bao lâu (theo tháng, 1–3 tháng hay tới khi khách báo nghỉ), nhắc gia hạn trước
+  mấy ngày và khách đang thuê có được ưu tiên giữ khung giờ không, hạn đóng tiền tháng sau và quá hạn thì nhả chỗ tự
+  động hay staff quyết định, khách nghỉ lẻ một buổi thì có trừ tiền và mở giờ đó cho người khác không. Đề xuất: giữ
+  chặt theo tháng và luôn giữ sẵn tháng kế tiếp, nhắc gia hạn 7 ngày trước khi hết tháng, quá hạn đóng tiền (ví dụ
+  ngày 25) thì staff được nhắc nhả chỗ. Câu hỏi này cũng nằm ở mục *Studio cần chốt* của Sổ tay vận hành.
 
 ---
 
@@ -518,6 +538,32 @@ bấm vào tên slide để nhảy tới, hoặc vuốt trên điện thoại.
   Chỉ 4 banner đầu (đang bật, trong hạn) được hiện, nên xếp cái quan trọng lên đầu.
 - Mọi thay đổi (tạo, sửa, bật / tắt, đổi thứ tự, xoá) có trên trang *Activity*.
 
+### Kiến thức cho AI (*Website → Kiến thức cho AI*, staff và admin)
+
+Những gì **trợ lý AI** (sắp có trong khung chat) được nói với khách: chính sách, câu hỏi hay gặp, hướng dẫn chọn lớp,
+nội quy. Chỉ staff và admin đọc, viết; học viên, giáo viên, khách không xem được, và tài liệu không hiện trên website.
+Trợ lý chỉ dùng tài liệu **Đã đăng**; **Nháp** là đang viết.
+
+- **Cách viết** (luôn hiện trên đầu trang soạn): mỗi tài liệu một chủ đề; câu ngắn, đúng sự thật; chỉ ghi giá thật,
+  quy định thật; khách có thể đọc được nên không ghi thông tin nội bộ.
+- **Mẫu**: tài liệu mới có khung *Bắt đầu từ mẫu* (Quy định có tiền, Câu khách hay hỏi, Giới thiệu một lớp, Nội quy).
+  Chọn mẫu là loại tài liệu tự chọn theo; chỗ **tô vàng** `{{…}}` là chỗ cần điền, bấm vào là chọn cả chỗ đó. Còn
+  chỗ tô vàng thì **không đăng được** (lưu nháp thì được).
+- **Soạn trực quan**: thanh nút (đậm, nghiêng, link, tiêu đề mục, tiêu đề nhỏ, danh sách, đánh số, bảng, ghi chú nổi
+  bật, đường kẻ, hoàn tác); gõ `/` để chèn; bôi đen chữ hiện nút nhỏ; trong bảng Enter sang ô kế tiếp, hàng nút
+  *Bảng này* để thêm / xoá hàng, cột. Nút *Soạn bằng Markdown* để sửa thẳng Markdown, có xem trước. Dưới nền vẫn lưu
+  Markdown.
+- **Dán**: từ Google Docs, Word, Excel giữ tiêu đề, danh sách, bảng, đậm, link (bỏ màu, font, ảnh); file `.md` (kể cả
+  copy trong VS Code) tự thành định dạng, dòng `# …` đầu file thành tiêu đề nếu ô Tiêu đề trống. Tài liệu có ảnh,
+  HTML hay danh sách có ô tick thì mở bằng Markdown, giữ nguyên.
+- **Đăng / sửa / gỡ / xoá**: sửa tài liệu đã đăng rồi lưu là **đổi ngay** bản đăng (muốn sửa kín thì *Gỡ xuống*
+  trước); xoá luôn hỏi lại. Danh sách lọc theo loại, trạng thái, tìm theo tiêu đề (không dấu cũng được), ghi ai sửa lần
+  cuối và lúc nào.
+- **Nháp chưa lưu**: lỡ rời trang khi chưa lưu thì phần đang viết được giữ trên máy đó (hiện *Nháp chưa lưu* ở đầu
+  danh sách, mở lại thì hỏi *Viết tiếp*); đăng xuất là xoá.
+- Nút *Hỏi thử trợ lý* để sẵn chỗ (*Sắp có*). Trang *Activity* ghi ai viết / sửa / đăng / gỡ / xoá, không ghi nội dung.
+- Tài liệu mẫu `[Ví dụ]` chỉ có ở bản chạy local (`seed.sql`); bản demo bắt đầu trống.
+
 ---
 
 ## 12. Nhật ký hoạt động (admin — *Activity*)
@@ -619,5 +665,8 @@ người / khu vực / thời gian, bấm vào một dòng để xem đã đổi
 | Banner trang chủ | `20261117002200_home_banners.sql` | `home_banners_live`, `home_banner_save`, `home_banner_set_enabled`, `home_banners_reorder`, `home_banner_delete` |
 | Xin vào lớp, staff duyệt | `20261117002500_class_join_requests.sql` | `class_join_request`, `class_join_cancel`, `class_join_approve`, `class_join_decline`, `seed_demo_class_join_requests` |
 | Học viên mới đóng đủ khoá (tạm thời, chờ quy định của studio) | `20261117002600_full_fee_joins.sql` | `tuition_settings.prorate_late_join` mặc định `false` (`bill_course`) |
+| Đặt hộ khách vãng lai | `20261117002900_walk_in_bookings.sql` | `booking_staff_create`, `bookings.walk_in_name` / `walk_in_phone` |
+| Thuê định kỳ, thu theo tháng | `20261117003100_booking_series.sql`, `20261117003110_series_weekday_times.sql` | `booking_series_preview`, `booking_series_create`, `booking_series_summary`, `booking_series_record_payment`, `booking_series_cancel_rest` |
+| Kiến thức cho AI | `20261117003300_knowledge_articles.sql` | bảng `knowledge_articles` (RLS staff / admin), trigger `knowledge_article_stamp`; trình soạn `frontend/src/…/body/knowledge/editor` |
 
 Kiểm thử: `supabase test db` (pgTAP), `cd frontend && npx playwright test` (e2e).
