@@ -16,6 +16,7 @@ import './supportChat.scss';
 const SupportPanel = lazy(() => import('./SupportPanel'));
 
 const PANEL_ID = 'support-panel';
+const PHONE = '(max-width: 640px)'; // the panel covers the page (supportChat.scss)
 const PUBLIC_PAGES = ['/home', '/classes', '/rooms', '/about'];
 const AUTH_PAGES = ['/login', '/register', '/reset-password'];
 const under = (pathname, pages) => pages.some((page) => pathname === page || pathname.startsWith(`${page}/`));
@@ -62,6 +63,14 @@ const SupportChat = () => {
             },
         });
     }, [liveThreadId, refresh, bubbleMotion]);
+
+    // On a phone the panel covers the page: following a link in the chat to another page of the site closes it.
+    const shownPath = useRef(pathname);
+    useEffect(() => {
+        if (shownPath.current === pathname) return;
+        shownPath.current = pathname;
+        if (window.matchMedia(PHONE).matches) setOpen(false);
+    }, [pathname]);
 
     const openChat = useCallback(() => {
         setPreview(null);

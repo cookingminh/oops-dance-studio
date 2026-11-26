@@ -430,6 +430,15 @@
             white-space: pre-wrap;
             overflow-wrap: anywhere;
         }
+
+        // The assistant's reply in Markdown (ChatMarkdown): its line breaks are <br>s, so paragraphs wrap normally.
+        .chatMd {
+            font-size: .93rem;
+
+            p {
+                white-space: normal;
+            }
+        }
     }
 
     &.is-studio {

@@ -1,4 +1,5 @@
 import { TOPIC_LABELS } from '@/services/support';
+import { markdownLine } from '@/ui/chat-markdown/plainText';
 
 // Words for the chat bubble and panel (English keys; Vietnamese in i18n/vi/supportChat.js).
 
@@ -85,7 +86,7 @@ export const topicLabel = (t, key) => t(TOPIC_LABELS[key] ?? 'Something else');
 
 // The last line of a conversation in "Past chats".
 export function previewText(t, item, status) {
-    if (item.last_body) return item.last_body;
+    if (item.last_body) return item.last_sender_kind === 'ai' ? markdownLine(item.last_body) : item.last_body;
     if (item.last_has_image) return t('Sent a photo');
     return eventText(t, item.last_event, status);
 }

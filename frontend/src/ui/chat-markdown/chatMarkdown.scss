@@ -1,0 +1,166 @@
+// An assistant's reply in a chat (ChatMarkdown.jsx). Colours come from the bubble (currentColor), so the same rules
+// work on the customer's light bubble and on the coloured studio bubble in the staff Inbox. Each chat sets the font
+// size and makes paragraphs wrap normally (its plain messages keep their line breaks with pre-wrap).
+.chatMd {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .5rem;
+    min-width: 0;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+
+    // The site's reset takes the bullets and numbers off lists, and gives items a pointer.
+    ul,
+    ol {
+        display: grid;
+        gap: .2rem;
+        margin: 0;
+        padding-left: 1.3rem;
+    }
+
+    ul {
+        list-style: disc;
+    }
+
+    ol {
+        list-style: decimal;
+    }
+
+    ul ul {
+        list-style: circle;
+    }
+
+    li {
+        display: list-item;
+        list-style: inherit;
+        cursor: auto;
+
+        > ul,
+        > ol {
+            margin-top: .2rem;
+        }
+
+        &::marker {
+            color: rgba(120, 120, 120, .9);
+            color: color-mix(in srgb, currentColor 55%, transparent);
+        }
+    }
+
+    .contains-task-list {
+        padding-left: .2rem;
+        list-style: none;
+    }
+
+    input[type='checkbox'] {
+        margin-right: .4rem;
+        vertical-align: -1px;
+        accent-color: currentColor;
+    }
+
+    strong {
+        font-weight: 700;
+    }
+
+    em {
+        font-style: italic;
+    }
+
+    del {
+        text-decoration: line-through;
+    }
+
+    .chatMdHeading {
+        font-weight: 700;
+    }
+
+    a {
+        color: inherit;
+        font-weight: 600;
+        text-decoration: underline;
+        text-decoration-thickness: from-font;
+        text-underline-offset: .15em;
+
+        &:focus-visible {
+            border-radius: 2px;
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+    }
+
+    code {
+        padding: .05em .35em;
+        border-radius: 5px;
+        background: rgba(120, 120, 120, .14);
+        background: color-mix(in srgb, currentColor 9%, transparent);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: .86em;
+    }
+
+    .chatMdScroll {
+        max-width: 100%;
+        overflow-x: auto;
+
+        &:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+    }
+
+    pre {
+        margin: 0;
+        padding: .55rem .7rem;
+        border-radius: 10px;
+        background: rgba(120, 120, 120, .1);
+        background: color-mix(in srgb, currentColor 7%, transparent);
+        font-size: .8rem;
+        line-height: 1.45;
+        white-space: pre;
+
+        code {
+            padding: 0;
+            background: none;
+            font-size: inherit;
+        }
+    }
+
+    blockquote {
+        margin: 0;
+        padding-left: .65rem;
+        border-left: 3px solid rgba(120, 120, 120, .35);
+        border-left-color: color-mix(in srgb, currentColor 24%, transparent);
+        color: color-mix(in srgb, currentColor 80%, transparent);
+    }
+
+    hr {
+        margin: .1rem 0;
+        border: 0;
+        border-top: 1px solid rgba(120, 120, 120, .3);
+        border-top-color: color-mix(in srgb, currentColor 16%, transparent);
+    }
+
+    table {
+        border-collapse: collapse;
+        font-size: .8rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    th,
+    td {
+        padding: .3rem .55rem;
+        border: 1px solid rgba(120, 120, 120, .3);
+        border-color: color-mix(in srgb, currentColor 16%, transparent);
+        text-align: left;
+        vertical-align: top;
+    }
+
+    th {
+        background: rgba(120, 120, 120, .08);
+        background: color-mix(in srgb, currentColor 6%, transparent);
+        font-weight: 700;
+    }
+
+    .chatMdImage {
+        font-style: italic;
+        opacity: .75;
+    }
+}

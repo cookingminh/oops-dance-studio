@@ -97,6 +97,7 @@ auth and timetable clashes, and checks RLS with each role's own JWT:
 | `timetable-templates.spec.js` | the website timetable's look: staff pick the Red card above the directory's weekly timetable and /classes shows it, the arrow keys go back to the Poster, the switch on the Activity page; a class's level set in its details form (shown on its card) and cleared (the look ends on Poster, the level is put back) |
 | `knowledge.spec.js` | AI knowledge (staff): write an article as it looks (or in Markdown, with a live preview: raw HTML shown as text, images not loaded), save it as a draft, publish, change it while published, unpublish, delete (asked first); text not saved yet is kept in the browser (menu, Back, reload, while saving), shown in the list as an unsaved draft and offered again, gone once saved, discarded or signed out, and another account never gets it; category / status filters and the title search in the URL; last edited by; "Ask the assistant" disabled; visitors, guests and instructors get neither the page nor the rows; nobody can send slug, editor or times; the Activity page's lines; Vietnamese |
 | `knowledge-editor.spec.js` | the AI knowledge editor (writing as it looks, stored as Markdown): toolbar and shortcuts, the "/" menu (Vietnamese words, with or without accents), tables (Enter = next cell, rows and columns, the first row stays the header), links (web and email only), characters that mean something in Markdown stored as typed, pasting from Google Docs, Word (its lists), spreadsheets (merged cells) and Markdown (also copied from VS Code; its "# …" becomes the title when there is none), templates to fill in (highlighted blanks, no publishing while one is left), Vietnamese input (IME and Unikey-style), undoing a change isn't an edit; a text with images, HTML or checklists opens as Markdown untouched and says why; the editor not loading falls back to Markdown; a thousand made-up texts read back the same |
+| `chat-markdown.spec.js` | the assistant's replies in Markdown (messages put in the local database with psql): formatted in the student's chat and in the staff Inbox (lists, tables, code, quotes, a single line break kept); nothing runs or loads (raw HTML and `javascript:` links are text, images are never fetched); a link to a page of the site opens in place (on a phone it also closes the chat), others in a new tab (in the Inbox, every link); the previews next to the bubble and in the Inbox list are plain text; people's own messages stay as typed |
 | `class-photos.spec.js` | framing a class's pictures in its Setup tab: the image dialog previews the real Classes card, the up–down slider moves the picture and Save shows it on /classes; the timetable photo dialog zooms the round photo and the poster follows (the frames are put back) |
 
 ```bash
@@ -137,7 +138,8 @@ src/
                           ui/guide/ the (?) page guide (one dialog with worked examples), ui/place/ where a
                           class is taught (room or rented studio), ui/timetable/ the poster timetable's round
                           class badge (TimetableDisc: level circle, the photo placed by its frame, the name on
-                          an arc), shared by the website and the staff's preview
+                          an arc), shared by the website and the staff's preview; ui/chat-markdown/ the
+                          assistant's Markdown replies in the chat and the Inbox (loaded on demand)
   guides/                 the page guides' content, one file per page (registered in guides/index.js)
   assets/                 compressed images (WebP) and videos (720p MP4); room*.webp are not
                           bundled — ../scripts/demo-images.mjs uploads them to site-assets for the seed
@@ -183,7 +185,7 @@ the few stand-in videos listed in `src/content/about.js` (`fallbackVideos`) inst
 2. In Supabase → Authentication → URL configuration, set the site URL to the deployed origin and add `<origin>/reset-password` (and `<origin>/login` if Google / Facebook sign-in is on) to the redirect URLs.
 3. `npm run build` and publish `dist/`.
 
-Bundle (gzip): the homepage loads about 400 KB of JS (React, NextUI, supabase-js and the app). The admin and profile areas, the charts, the HEIC converter and the AI knowledge editor (Tiptap + remark, about 170 KB) are separate chunks loaded on demand. Bundled media is about 11 MB, mostly the three background videos; they can move to the public `site-assets` bucket if the build should be smaller.
+Bundle (gzip): the homepage loads about 400 KB of JS (React, NextUI, supabase-js and the app). The admin and profile areas, the charts, the HEIC converter and the AI knowledge editor (Tiptap + remark, about 170 KB) are separate chunks loaded on demand. The chat loads its Markdown renderer (about 50 KB) only when a conversation has a reply from the assistant. Bundled media is about 11 MB, mostly the three background videos; they can move to the public `site-assets` bucket if the build should be smaller.
 
 ## Known follow-ups
 

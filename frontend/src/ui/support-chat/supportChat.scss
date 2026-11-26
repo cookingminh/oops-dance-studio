@@ -952,6 +952,20 @@
             background: hsl(35, 60%, 97.5%);
         }
 
+        // The assistant's reply in Markdown (ChatMarkdown): its line breaks are <br>s, so paragraphs wrap normally.
+        .chatMd {
+            font-size: .875rem;
+            line-height: 1.45;
+
+            p {
+                white-space: normal;
+            }
+
+            a {
+                color: var(--sc-red);
+            }
+        }
+
         &.is-system {
             flex-direction: column;
             align-self: center;

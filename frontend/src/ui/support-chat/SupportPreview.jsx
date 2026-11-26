@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { LuSparkles, LuX } from 'react-icons/lu';
 import { useI18n } from '@/i18n/i18nContext';
+import { markdownLine } from '@/ui/chat-markdown/plainText';
 import { initialOf, senderLabel } from './supportText';
 
 // A studio reply that arrived while the chat is closed, next to the bubble (where the invitation sits):
@@ -25,7 +26,7 @@ const SupportPreview = ({ message, onOpen, onDismiss }) => {
                         </span>
                         <span className="supportTeaserText">
                             <span className="supportTeaserFrom">{senderLabel(t, message)}</span>
-                            <span className="supportTeaserLine supportPreviewLine">{message.body || t('Sent a photo')}</span>
+                            <span className="supportTeaserLine supportPreviewLine">{(message.sender_kind === 'ai' ? markdownLine(message.body) : message.body) || t('Sent a photo')}</span>
                         </span>
                     </button>
                     <button type="button" className="supportTeaserClose" onClick={onDismiss} aria-label={t('Hide this message')} title={t('Hide this message')}>

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { LuCheck, LuCheckCheck, LuLoader2, LuMessageSquarePlus, LuSparkles } from 'react-icons/lu';
 import { useI18n } from '@/i18n/i18nContext';
 import { useToast } from '@/ui/feedback/toastContext';
+import { useChatMarkdown } from '@/ui/chat-markdown/useChatMarkdown';
 import { formatClock } from '@/lib/format';
 import {
     TYPING_SHOWN_MS,
@@ -26,6 +27,8 @@ const GROUP_WITHIN_MS = 5 * 60_000; // messages from the same person this close 
 const SPRING = { type: 'spring', stiffness: 420, damping: 30 };
 
 const byId = (a, b) => a.id - b.id;
+// The assistant writes in Markdown; people's messages are shown as typed.
+const inMarkdown = (message) => message.sender_kind === 'ai' && Boolean(message.body);
 const kindOf = (message) => (message.sender_kind === 'customer' ? 'customer' : message.sender_kind === 'system' ? 'system' : 'staff');
 const sameGroup = (a, b) =>
     Boolean(a && b) &&
@@ -144,12 +147,15 @@ const SupportThread = ({ threadId, status, userId, onChanged, onNewQuestion }) =
             .catch(() => {});
     }, [messages, urls]);
 
+    // The assistant's replies, formatted once the renderer has loaded (plain text until then).
+    const Markdown = useChatMarkdown(Boolean(messages?.some(inMarkdown)));
+
     // Keep the newest message (or the typing dots) in view.
     const typing = Boolean(typingAt) && Boolean(thread) && thread.status !== 'closed';
     useEffect(() => {
         const list = listRef.current;
         if (list) list.scrollTop = list.scrollHeight;
-    }, [messages?.length, thread?.status, typing]);
+    }, [messages?.length, thread?.status, typing, Markdown]);
 
     const send = async ({ body, file }) => {
         try {
@@ -270,7 +276,8 @@ const SupportThread = ({ threadId, status, userId, onChanged, onNewQuestion }) =
                                                     ) : (
                                                         <span className="supportMsgPhoto isLoading" aria-label={t('A photo in the chat')} />
                                                     ))}
-                                                {message.body && <p>{message.body}</p>}
+                                                {message.body &&
+                                                    (inMarkdown(message) && Markdown ? <Markdown text={message.body} /> : <p>{message.body}</p>)}
                                             </div>
                                             {(groupEnd || mineLast) && (
                                                 <span className="supportMsgMeta">

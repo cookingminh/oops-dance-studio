@@ -3,6 +3,7 @@ import { Button, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger } from '@
 import { LuArrowLeft, LuCheck, LuCheckCheck, LuClock, LuForward, LuHand, LuImagePlus, LuMoon, LuSend, LuX } from 'react-icons/lu';
 import { useI18n } from '@/i18n/i18nContext';
 import { useToast } from '@/ui/feedback/toastContext';
+import { useChatMarkdown } from '@/ui/chat-markdown/useChatMarkdown';
 import { ErrorMessage, Loading } from '@/ui/feedback/AsyncState';
 import { formatClock } from '@/lib/format';
 import { prepareImage } from '@/lib/image';
@@ -11,6 +12,9 @@ import { byDay, eventText, statusOf, topicLabel } from './inboxModel';
 
 // The middle column: one conversation, its actions (take it, hand it over, ask to close) and the reply box.
 // The person writes on the left, the studio on the right; system notes sit in the middle.
+// The assistant writes in Markdown; people's messages are shown as typed.
+const inMarkdown = (message) => message.sender_kind === 'ai' && Boolean(message.body);
+
 const InboxThread = ({ data, customerName, phase, opens, meId, staff, now, onBack, onChanged, onStatus }) => {
     const i18n = useI18n();
     const { t, formatDate } = i18n;
@@ -71,11 +75,14 @@ const InboxThread = ({ data, customerName, phase, opens, meId, staff, now, onBac
         [photoUrl]
     );
 
+    // The assistant's replies as the customer sees them, formatted (plain text until the renderer has loaded).
+    const Markdown = useChatMarkdown(messages.some(inMarkdown));
+
     // Stay at the newest message.
     useLayoutEffect(() => {
         const box = scrollRef.current;
         if (box) box.scrollTop = box.scrollHeight;
-    }, [messages.length, thread?.id, customerTyping]);
+    }, [messages.length, thread?.id, customerTyping, Markdown]);
 
     // The box grows with the text, up to a few lines.
     useLayoutEffect(() => {
@@ -257,7 +264,8 @@ const InboxThread = ({ data, customerName, phase, opens, meId, staff, now, onBac
                                             ) : (
                                                 <span className="inboxPhoto isLoading">{t('Loading the photo…')}</span>
                                             ))}
-                                        {message.body && <p>{message.body}</p>}
+                                        {message.body &&
+                                            (inMarkdown(message) && Markdown ? <Markdown text={message.body} newTab /> : <p>{message.body}</p>)}
                                     </div>
                                     <time dateTime={message.created_at}>
                                         {formatClock(message.created_at)}

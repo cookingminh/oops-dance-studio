@@ -1,4 +1,5 @@
 import { TOPIC_LABELS } from '@/services/support';
+import { markdownLine } from '@/ui/chat-markdown/plainText';
 
 // Pure helpers for the Inbox (/admin/inbox): tabs, how long someone has waited, what a row's last message
 // says, and the words for system notes. Labels are English i18n keys.
@@ -65,7 +66,8 @@ const EVENT_SHORT = {
 // The last message of a row: { who: 'customer' | 'studio' | 'note', text }.
 export function previewOf(row, { t }) {
     if (row.last_event) return { who: 'note', text: t(EVENT_SHORT[row.last_event] ?? '') };
-    const text = row.last_body || (row.last_has_image ? t('Sent a photo') : '');
+    const body = row.last_sender_kind === 'ai' ? markdownLine(row.last_body) : row.last_body;
+    const text = body || (row.last_has_image ? t('Sent a photo') : '');
     return { who: row.last_sender_kind === 'customer' ? 'customer' : 'studio', text };
 }
 
