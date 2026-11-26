@@ -35,6 +35,7 @@ Design rules:
 | Resource | Purpose |
 |---|---|
 | Lambda `oops-agent` | Python, arm64, 256 MB, 60 s timeout |
+| Lambda `oops-kb-sync` | Python, arm64, 128 MB, 60 s timeout, Function URL (auth NONE + shared secret), reserved concurrency 2 |
 | IAM role `oops-agent-role` | `AWSLambdaBasicExecutionRole` + inline policy: invoke Haiku (au profile and its two foundation-model regions), `ssm:GetParameter` on `/oops/*`, `bedrock:Retrieve` on the `oops-knowledge` Knowledge Base only |
 | SSM `/oops/supabase-url`, `/oops/supabase-anon-key`, `/oops/knowledge-base-id` | Supabase cloud URL, publishable key, Knowledge Base ID |
 | S3 bucket `oops-knowledge-063330696503` | Knowledge files; `sample/` holds placeholder content |
@@ -59,6 +60,24 @@ python scripts/local_test.py "Hôm nay mình có lớp nào?"     # uses agent/.
 ./scripts/deploy.sh
 python scripts/invoke_cloud.py "Hôm nay mình có lớp nào?"   # uses agent/.env.cloud (TEST account only)
 ```
+
+## Knowledge sync (`kb_sync/`)
+
+Staff publish articles on the Oops admin page (`knowledge_articles`). A Supabase Database Webhook posts each
+change to the `oops-kb-sync` Lambda, which writes or removes `published/<slug>.md` (+ metadata) in S3 and starts
+an ingestion job on the `oops-published` data source. Drafts never leave Supabase.
+
+Security model:
+- The Function URL is only stored in AWS and in the Supabase webhook (server to server). It is never in the
+  frontend bundle, in git or in scripts: `scripts/fake_webhook.py` looks it up at run time.
+- Integrity: every call must carry the shared secret (`x-webhook-secret`, SSM SecureString), compared in constant
+  time. Without it the function returns 401 before touching S3.
+- Availability: reserved concurrency caps the function, so a flood cannot starve the customer-facing agent or run
+  up the bill.
+- Least privilege: `oops-kb-sync-role` can only write under `published/`, start ingestion on one knowledge base
+  and read its three parameters. The webhook pushes the row, so no Supabase credentials are needed.
+- If the URL leaks: delete and recreate the Function URL (new random address) and update the webhook; if the
+  secret leaks: `put-parameter --overwrite` and update the webhook. No redeploy needed.
 
 ## Roadmap
 

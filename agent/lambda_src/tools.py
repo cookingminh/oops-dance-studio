@@ -99,7 +99,12 @@ def get_my_bookings(jwt: str) -> dict:
     past_or_cancelled.sort(key=lambda x: x["_sort"], reverse=True)
     for item in upcoming + past_or_cancelled:
         item.pop("_sort")
-    return {"upcoming": upcoming, "past_or_cancelled": past_or_cancelled}
+    return {
+        "upcoming": upcoming,
+        "past_or_cancelled": past_or_cancelled,
+        "how_to_cancel_vi": "Khách tự hủy trong mục Booking của tôi trên web Oops (app hiện số tiền hoàn trước khi "
+                            "xác nhận), hoặc nhờ nhân viên hủy giúp. Trợ lý không tự hủy được.",
+    }
 
 
 def get_my_classes(jwt: str) -> dict:
@@ -160,6 +165,14 @@ def get_cancellation_policy(jwt: str) -> dict:
     }
 
 
+def request_staff_handoff(reason: str) -> dict:
+    """The agent hands the conversation to a human. It changes nothing here: the caller gets handoff=true and the
+    chat app (tier 5) marks the thread for staff and stops the assistant from replying."""
+    return {"ok": True,
+            "tell_customer_vi": "Mình đã chuyển cuộc trò chuyện cho nhân viên. Nhân viên sẽ vào hỗ trợ bạn trong giờ "
+                                "hỗ trợ của studio nhé."}
+
+
 # ---------------- Tool specs ----------------
 
 def _spec(name: str, description: str, properties: dict | None = None, required: list | None = None) -> dict:
@@ -194,6 +207,14 @@ TOOL_CONFIG = {"tools": [
     _spec("get_cancellation_policy",
           "Get the studio's current refund policy for cancelling a room booking (how many hours before the start "
           "gives a full or partial refund). Always use this for refund numbers; never take them from other sources."),
+    _spec("request_staff_handoff",
+          "Hand the conversation to a human staff member. Use it when the customer asks to talk to staff, or wants "
+          "something only staff can do for them (for example staff cancelling or changing a booking for them) and "
+          "accepts being handed over. After calling it, tell the customer staff will continue and stop helping "
+          "with that request.",
+          {"reason": {"type": "string",
+                      "description": "Short reason in English for staff, e.g. 'customer wants staff to cancel a booking'."}},
+          ["reason"]),
 ]}
 
 
@@ -211,6 +232,8 @@ def run_tool(name: str, tool_input: dict, jwt: str):
             return search_studio_info(tool_input["query"])
         if name == "get_cancellation_policy":
             return get_cancellation_policy(jwt)
+        if name == "request_staff_handoff":
+            return request_staff_handoff(tool_input.get("reason", ""))
         return {"error": f"Unknown tool: {name}"}
     except (RuntimeError, KeyError, ValueError, IndexError, TypeError, ClientError, BotoCoreError) as e:
         print(f"TOOL_ERROR {name}: {type(e).__name__}: {e}")

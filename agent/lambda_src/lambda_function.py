@@ -6,7 +6,9 @@ Never print the event: it contains the customer's JWT.
 """
 import json
 
-from agent import ask
+from botocore.exceptions import ClientError
+
+from agent import run
 
 MAX_QUESTION_CHARS = 1000
 
@@ -22,4 +24,13 @@ def lambda_handler(event, context):
         return _response(400, {"error": "question and access_token are required"})
     if len(question) > MAX_QUESTION_CHARS:
         return _response(400, {"error": "question is too long"})
-    return _response(200, {"answer": ask(question, jwt)})
+    try:
+        trace = run(question, jwt)
+        return _response(200, {"answer": trace["answer"], "handoff": trace["handoff"]})
+    except ClientError as e:
+        code = e.response.get("Error", {}).get("Code", "Unknown")
+        print(json.dumps({"error": "bedrock", "code": code}))
+        if code in ("ThrottlingException", "ServiceUnavailableException"):
+            return _response(503, {"error": "busy",
+                                   "answer": "Trợ lý đang hơi đông khách, bạn thử lại sau ít phút nhé!"})
+        raise
