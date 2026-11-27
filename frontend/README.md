@@ -41,6 +41,7 @@ Demo accounts (admin, staff, instructor, guest) and their password are listed in
 | `VITE_DEMO_MODE` | `true` | Public demo only: one-click demo logins, a "Demo data, resets every 6 hours" banner, and `@demo.oopsdance.test` accounts can't change their password or email. Unset = normal app. |
 | `VITE_DEMO_PASSWORD` | | Public demo only: the shared demo password the one-click logins use (public on purpose: demo accounts, fake data). |
 | `VITE_AUTH_PROVIDERS` | `google,facebook` | "Continue with Google / Facebook" buttons on the login and sign-up pages, in this order. Only list a provider once it is switched on in Supabase Auth ([Enable Google / Facebook sign-in](../supabase/README.md#enable-google--facebook-sign-in)). Unset = email and password only, no buttons. |
+| `VITE_AGENT_API_URL` | `https://…execute-api.ap-southeast-2.amazonaws.com` | The chat assistant's agent API (API Gateway; not a secret). After each message a person writes, the chat sends the conversation to `<url>/chat` with their token ([Set up the chat assistant](../supabase/README.md#set-up-the-chat-assistant)). Unset = no assistant: staff answer, within the studio's hours. |
 
 `.env.local` is git-ignored; only `.env.example` is committed.
 
@@ -98,6 +99,7 @@ auth and timetable clashes, and checks RLS with each role's own JWT:
 | `knowledge.spec.js` | AI knowledge (staff): write an article as it looks (or in Markdown, with a live preview: raw HTML shown as text, images not loaded), save it as a draft, publish, change it while published, unpublish, delete (asked first); text not saved yet is kept in the browser (menu, Back, reload, while saving), shown in the list as an unsaved draft and offered again, gone once saved, discarded or signed out, and another account never gets it; category / status filters and the title search in the URL; last edited by; "Ask the assistant" disabled; visitors, guests and instructors get neither the page nor the rows; nobody can send slug, editor or times; the Activity page's lines; Vietnamese |
 | `knowledge-editor.spec.js` | the AI knowledge editor (writing as it looks, stored as Markdown): toolbar and shortcuts, the "/" menu (Vietnamese words, with or without accents), tables (Enter = next cell, rows and columns, the first row stays the header), links (web and email only), characters that mean something in Markdown stored as typed, pasting from Google Docs, Word (its lists), spreadsheets (merged cells) and Markdown (also copied from VS Code; its "# …" becomes the title when there is none), templates to fill in (highlighted blanks, no publishing while one is left), Vietnamese input (IME and Unikey-style), undoing a change isn't an edit; a text with images, HTML or checklists opens as Markdown untouched and says why; the editor not loading falls back to Markdown; a thousand made-up texts read back the same |
 | `chat-markdown.spec.js` | the assistant's replies in Markdown (messages put in the local database with psql): formatted in the student's chat and in the staff Inbox (lists, tables, code, quotes, a single line break kept); nothing runs or loads (raw HTML and `javascript:` links are text, images are never fetched); a link to a page of the site opens in place (on a phone it also closes the chat), others in a new tab (in the Inbox, every link); the previews next to the bubble and in the Inbox list are plain text; people's own messages stay as typed |
+| `support-assistant.spec.js` | the chat's assistant, on the `assistant` project (port 5175, `VITE_AGENT_API_URL` → a stand-in agent the spec runs on port 5199, so no test reaches the real one; the bot and the chat hours set with psql): each message the person writes goes to the agent with their token, "The assistant is replying…" until the reply (formatted); busy → a line that staff will answer; a hand-over or staff taking the chat stop the calls; the Inbox chips (answered / handed over by AI), the Activity line, the bot not on the People page; at night the assistant answers and a hand-over waits for the morning; without a bot the studio is offline as before |
 | `class-photos.spec.js` | framing a class's pictures in its Setup tab: the image dialog previews the real Classes card, the up–down slider moves the picture and Save shows it on /classes; the timetable photo dialog zooms the round photo and the poster follows (the frames are put back) |
 
 ```bash
@@ -105,7 +107,7 @@ auth and timetable clashes, and checks RLS with each role's own JWT:
 supabase db reset && node scripts/demo-images.mjs --local
 cd frontend
 npx playwright install chromium   # first time only
-npm run test:e2e                  # starts Vite on :5173 and :5174 if they aren't running
+npm run test:e2e                  # starts Vite on :5173, :5174 (demo) and :5175 (assistant) if they aren't running
 ```
 
 The specs share one database, so they run serially and clean up after themselves (bookings go on

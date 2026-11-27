@@ -487,6 +487,21 @@ studio mới xác nhận); tiền phòng còn thiếu sau ngày đã đặt. Gi�
   - 21:45–22:00: không mở cuộc mới nữa; cuộc đang mở vẫn nhắn tiếp được đến 22:00.
   - 22:00–08:00: không ai nhắn được, kể cả staff. Cuộc đang dở có thêm dòng "studio đã nghỉ, sáng mai staff làm tiếp"
     và vẫn mở; sáng ra nó nằm ở đầu danh sách chờ.
+- **Trợ lý AI** (khi đã bật; chưa bật thì mọi thứ như trên):
+  - Trợ lý trả lời trước, **mọi giờ**: khi trợ lý đang lo một cuộc chat, khách mở chat mới và nhắn được cả ngoài giờ.
+    Trong lúc chờ, khung chat hiện "Trợ lý đang trả lời…"; chip trạng thái ghi "Trợ lý AI đang hỗ trợ bạn" và không có
+    đồng hồ đếm ngược chờ staff.
+  - Trợ lý trả lời theo tài liệu ở trang *Kiến thức cho AI* và số liệu trong app (lịch học và học phí, phòng trống,
+    chính sách huỷ).
+  - Trợ lý bận hay lỗi (hoặc 30 giây chưa trả lời): khung chat báo "Trợ lý chưa trả lời được lúc này. Staff sẽ trả lời
+    bạn…"; khách vẫn nhắn bình thường, cuộc chat nằm trong tab chờ của staff.
+  - **Chuyển cho staff**: khách muốn gặp người thật, hoặc trợ lý thấy cần, thì trợ lý chuyển cuộc chat. Khách thấy "Trợ
+    lý đã chuyển cuộc trò chuyện cho staff…" (ngoài giờ: "staff sẽ trả lời tiếp từ 08:00"), cuộc chat lên đầu tab chờ.
+    Từ đó trợ lý im lặng, và cuộc chat theo giờ của staff như mọi cuộc khác.
+  - **Staff nhận** (bấm nhận, trả lời, hỏi đóng) cũng tắt trợ lý cho cuộc đó.
+  - Ở trang *Tin nhắn*: cuộc trợ lý đã trả lời có nhãn **AI đã trả lời**, cuộc trợ lý đã chuyển có nhãn **AI đã chuyển**.
+  - Trợ lý dùng một tài khoản riêng (role `bot`), không hiện ở trang *User*. Bật / tắt là việc kỹ thuật:
+    `supabase/README.md`, mục *Set up the chat assistant*.
 - **Hỏi**: chọn chủ đề, viết câu hỏi, có thể kèm 1 ảnh (ví dụ ảnh chuyển khoản).
   - Học viên / khách: Đặt phòng · Lớp học & lịch học · Học phí & thanh toán · Nghỉ học & học bù · Tài khoản · Việc khác.
   - Giáo viên: Check-in & giờ dạy · Lương · Dạy thay & xin nghỉ · Lớp & học viên của tôi · Tài khoản · Việc khác.
@@ -510,7 +525,8 @@ studio mới xác nhận); tiền phòng còn thiếu sau ngày đã đặt. Gi�
   kia đã mở cuộc chat. Khung chat đóng mà staff trả lời thì cạnh bubble hiện xem trước tin nhắn ("Nam: …").
 - **Thông báo**: số đỏ trên bubble khi có tin studio chưa đọc. Staff thấy số người đang chờ cạnh menu *Tin nhắn* và một
   dòng trong chuông (chờ quá 15 phút thì thành việc gấp). Tin mới hiện ngay trong khung chat đang mở. Chưa có email.
-- **Nhật ký**: trang *Activity* ghi ai nhận, chuyển, hỏi đóng, đóng cuộc chat; không ghi nội dung tin nhắn.
+- **Nhật ký**: trang *Activity* ghi ai nhận, chuyển, hỏi đóng, đóng cuộc chat, và khi trợ lý AI chuyển cho staff; không
+  ghi nội dung tin nhắn.
 - **Đổi giờ chat / số phút đếm ngược**: hiện sửa trong database (`site_settings`: `support_opens`, `support_last_start`,
   `support_closes`, `support_reply_minutes`); chưa có ô trong Setting.
 

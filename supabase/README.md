@@ -284,6 +284,26 @@ Each provider needs Supabase Auth's callback URL:
 Check: the buttons appear on /login and /register. A provider that is listed but still switched off
 shows "Sign-in with … isn’t switched on yet" on the form instead of leaving the app.
 
+## Set up the chat assistant
+
+The support chat's assistant (`agent/`: a Lambda behind API Gateway, `agent/docs/chat-integration.md`) answers first,
+at any hour, and hands conversations to staff. The database side is migration `20261117003500_support_assistant.sql`
+(api-contract §3 Support chat). Until a bot is set up, the chat works as before: staff only, within the studio's hours.
+
+1. **The bot account**: Dashboard → Authentication → Users → Add user: an email of its own (e.g. `assistant@…`), a long
+   random password, auto-confirm. Make a new account for it, never someone's (no classes, bookings or staff role).
+2. **Give it the role**: in the SQL editor, `select private.ai_set_bot('<its user id>');`. It becomes role `bot` (only the
+   SQL editor can give or take it) and is the one account `support_ai_reply` accepts. Its name shows on the Activity
+   page when it hands a chat over.
+3. **The agent**: the Lambda signs in as the bot (its email and password stay in AWS) and is reached at
+   `<API Gateway URL>/chat`. API Gateway allows the site's origin (CORS: `POST`, headers `authorization`,
+   `content-type`).
+4. **Frontend**: `VITE_AGENT_API_URL=<API Gateway URL>` in the host's environment (Vercel), then redeploy.
+
+Check: `support_status()` returns `"assistant": true`; a question in the chat shows "The assistant is replying…", then
+the reply. Switch it off with `select private.ai_set_bot(null);` (back to staff only and the studio's hours), or by
+unsetting `VITE_AGENT_API_URL`.
+
 ## Turning the demo project into production
 
 The demo project can later become the studio's real one. Do the steps in this order, so the
