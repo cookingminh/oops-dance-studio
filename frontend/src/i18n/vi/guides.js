@@ -132,4 +132,52 @@ export default {
     'Booking #226: approved, and its price lowered for a regular customer.': 'Lượt đặt phòng #226: đã duyệt, và được giảm giá cho khách quen.',
     'Other pages link here too: a person’s or a class’s activity opens this page already filtered to them.':
         'Các trang khác cũng dẫn về đây: bấm xem hoạt động của một người hay một lớp là trang này mở sẵn bộ lọc cho họ.',
+
+    // AI knowledge
+    'The know-how the AI assistant uses for customers’ general questions: which class to take, what to bring, house rules. It only reads published articles, and the articles themselves never show on the website.':
+        'Kiến thức để trợ lý AI trả lời những câu hỏi chung của khách: nên học lớp nào, cần mang gì, nội quy… Trợ lý chỉ đọc tài liệu đã đăng, còn bản thân tài liệu thì không hiện trên web.',
+    'Drafts and published articles': 'Nháp và đã đăng',
+    'A draft stays with the team: the assistant doesn’t read it, so take your time. Press Publish when it’s right, and from then on the assistant uses it to answer customers.':
+        'Tài liệu nháp chỉ team mình thấy, trợ lý chưa đọc nên cứ sửa thoải mái. Viết xong thì bấm Đăng, từ đó trợ lý sẽ dùng nó để trả lời khách.',
+    'Which class for a beginner?': 'Người mới nên học lớp nào?',
+    'The assistant reads the first one. The second is still a draft, so only the team sees it.': 'Trợ lý chỉ đọc tài liệu đầu. Tài liệu sau còn là nháp nên chỉ team mình thấy.',
+    'Changing a published article': 'Sửa tài liệu đã đăng',
+    'A published article has no separate copy: Save changes replaces the text the assistant uses. For a bigger rewrite, press Unpublish first so the assistant doesn’t use a half-finished text, and publish it again when it’s done.':
+        'Tài liệu đã đăng không có bản nháp riêng: bấm Lưu thay đổi là trợ lý dùng nội dung mới. Cần sửa nhiều mà chưa muốn trợ lý dùng bản đang sửa dở thì bấm Gỡ xuống trước, sửa xong rồi đăng lại.',
+    'Unpublish takes it away from the assistant; what you typed stays in the form.': 'Gỡ xuống thì trợ lý thôi dùng tài liệu này, còn phần bạn đang gõ vẫn giữ nguyên.',
+    'Delete takes it away from the assistant too, and can’t be undone.': 'Xoá thì trợ lý cũng thôi dùng, và không lấy lại được.',
+    'What goes in an article': 'Tài liệu dùng để viết gì',
+    'Articles answer the general questions the app has no data for: which class suits a beginner, what to bring, house rules, parking, how a trial class works. Prices, class times, free rooms and the cancellation policy are already in the app, and the assistant reads them from there, so they’re always right. Leave them out of articles: a number copied here goes out of date.':
+        'Tài liệu dùng để trả lời những câu hỏi chung mà app không có dữ liệu: người mới nên học lớp nào, cần mang gì, nội quy, chỗ gửi xe, học thử thế nào… Còn giá, lịch học, phòng trống và chính sách huỷ thì app đã có, trợ lý tự lấy từ đó nên luôn đúng. Đừng chép những thông tin này vào tài liệu: số liệu chép tay sẽ cũ đi khi app thay đổi.',
+    Article: 'Tài liệu',
+    'From the app': 'Lấy từ app',
+    'Write an article': 'Viết thành tài liệu',
+    'Can I park my motorbike?': 'Có chỗ gửi xe máy không?',
+    'How much is the K-pop Dance class?': 'Lớp K-pop Dance học phí bao nhiêu?',
+    'Class prices and times, on Classes': 'Học phí và lịch học, ở trang Lớp học',
+    'Is a room free on Saturday evening?': 'Tối thứ Bảy còn phòng trống không?',
+    'Free rooms, from the bookings': 'Phòng trống, theo lịch đặt phòng',
+    'How much back if I cancel?': 'Huỷ thì được hoàn bao nhiêu?',
+    'The cancellation policy, on Bookings': 'Chính sách huỷ, ở trang Đặt phòng',
+    'Questions marked “From the app” need no article: the assistant looks the answer up itself.':
+        'Câu nào gắn nhãn “Lấy từ app” thì không cần viết tài liệu: trợ lý tự tra trong app.',
+    'A price or the cancellation policy changes? Change it in the app: room prices and the cancellation policy on Bookings, class prices and times on Classes. The assistant reads the new numbers from there.':
+        'Giá hay chính sách huỷ thay đổi? Sửa trong app: giá phòng và chính sách huỷ ở trang Đặt phòng, học phí và lịch học ở trang Lớp học. Trợ lý sẽ đọc số mới từ đó.',
+    'Writing for the assistant': 'Viết cho trợ lý AI',
+    'One topic per article, in short sentences that say exactly what’s true. Customers read what the assistant answers, so leave out anything private or internal.':
+        'Mỗi tài liệu một chủ đề, câu ngắn, nói đúng sự thật. Khách đọc được những gì trợ lý trả lời, nên đừng ghi thông tin nội bộ.',
+    'Write it like this': 'Nên viết',
+    'Not like this': 'Không nên',
+    'Never danced before? Start with a Basic class.': 'Chưa nhảy bao giờ? Bắt đầu với lớp Cơ bản.',
+    'Any class is fine.': 'Lớp nào cũng được.',
+    'Bring indoor shoes with clean soles; outdoor shoes stay at the door.': 'Mang giày sạch đế để tập trong phòng; giày đi ngoài đường để ở cửa.',
+    'Dress appropriately.': 'Ăn mặc phù hợp.',
+    'Starting from nothing? Pick a template while the text is empty and fill in its highlighted blanks. Text pasted from a .md file or VS Code keeps its headings, lists and tables.':
+        'Chưa biết viết gì? Khi nội dung còn trống, chọn một mẫu rồi điền vào các chỗ tô màu. Dán từ file .md hay VS Code vào thì vẫn giữ tiêu đề, danh sách và bảng.',
+    'Nothing typed is lost': 'Chưa lưu cũng không mất',
+    'Until you save, what you type is kept on this device. Leave the page and come back: it asks whether to carry on. In the list, the article is marked so you can find it.':
+        'Chưa bấm lưu thì máy này vẫn giữ những gì bạn đã gõ. Thoát ra rồi vào lại, trang sẽ hỏi có viết tiếp không. Ngoài danh sách, tài liệu đó có đánh dấu để dễ tìm.',
+    'Is the trial class free?': 'Học thử có mất phí không?',
+    'Press an unsaved draft to carry on where you left off.': 'Bấm vào nháp chưa lưu để viết tiếp chỗ đang dở.',
+    'Only this browser keeps it: on another device or browser, the text isn’t there.': 'Chỉ trình duyệt này giữ thôi: sang máy khác hay trình duyệt khác thì không có.',
 };

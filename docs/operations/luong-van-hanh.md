@@ -544,8 +544,13 @@ Những gì **trợ lý AI** (sắp có trong khung chat) được nói với kh
 nội quy. Chỉ staff và admin đọc, viết; học viên, giáo viên, khách không xem được, và tài liệu không hiện trên website.
 Trợ lý chỉ dùng tài liệu **Đã đăng**; **Nháp** là đang viết.
 
-- **Cách viết** (luôn hiện trên đầu trang soạn): mỗi tài liệu một chủ đề; câu ngắn, đúng sự thật; chỉ ghi giá thật,
-  quy định thật; khách có thể đọc được nên không ghi thông tin nội bộ.
+- **Hướng dẫn**: nút **(?)** trên thanh trên cùng (cả ở danh sách lẫn trang soạn) mở hướng dẫn của trang: nháp và đã
+  đăng, sửa tài liệu đã đăng, tài liệu dùng để viết gì, cách viết, nháp chưa lưu.
+- **Tài liệu dùng để viết gì**: những câu hỏi chung mà app không có dữ liệu (người mới nên học lớp nào, cần mang gì,
+  nội quy, chỗ gửi xe, học thử thế nào…). **Không ghi giá, lịch học, phòng trống, chính sách huỷ**: trợ lý tự lấy
+  từ app nên luôn đúng; giá hay chính sách đổi thì sửa trong app (*Đặt phòng*, *Lớp học*).
+- **Cách viết**: mỗi tài liệu một chủ đề; câu ngắn, đúng sự thật; khách đọc được câu trả lời của trợ lý nên không ghi
+  thông tin nội bộ.
 - **Mẫu**: tài liệu mới có khung *Bắt đầu từ mẫu* (Quy định có tiền, Câu khách hay hỏi, Giới thiệu một lớp, Nội quy).
   Chọn mẫu là loại tài liệu tự chọn theo; chỗ **tô vàng** `{{…}}` là chỗ cần điền, bấm vào là chọn cả chỗ đó. Còn
   chỗ tô vàng thì **không đăng được** (lưu nháp thì được).
@@ -556,8 +561,9 @@ Trợ lý chỉ dùng tài liệu **Đã đăng**; **Nháp** là đang viết.
 - **Dán**: từ Google Docs, Word, Excel giữ tiêu đề, danh sách, bảng, đậm, link (bỏ màu, font, ảnh); file `.md` (kể cả
   copy trong VS Code) tự thành định dạng, dòng `# …` đầu file thành tiêu đề nếu ô Tiêu đề trống. Tài liệu có ảnh,
   HTML hay danh sách có ô tick thì mở bằng Markdown, giữ nguyên.
-- **Đăng / sửa / gỡ / xoá**: sửa tài liệu đã đăng rồi lưu là **đổi ngay** bản đăng (muốn sửa kín thì *Gỡ xuống*
-  trước); xoá luôn hỏi lại. Danh sách lọc theo loại, trạng thái, tìm theo tiêu đề (không dấu cũng được), ghi ai sửa lần
+- **Đăng / sửa / gỡ / xoá**: sửa tài liệu đã đăng rồi lưu là **đổi ngay** bản đăng (cần sửa nhiều mà chưa muốn trợ lý
+  dùng bản đang sửa dở thì *Gỡ xuống* trước); xoá luôn hỏi lại. Mỗi thao tác báo kết quả (hoặc lỗi) bằng một thông
+  báo nhỏ, tự ẩn sau vài giây. Danh sách lọc theo loại, trạng thái, tìm theo tiêu đề (không dấu cũng được), ghi ai sửa lần
   cuối và lúc nào.
 - **Nháp chưa lưu**: lỡ rời trang khi chưa lưu thì phần đang viết được giữ trên máy đó (hiện *Nháp chưa lưu* ở đầu
   danh sách, mở lại thì hỏi *Viết tiếp*); đăng xuất là xoá.

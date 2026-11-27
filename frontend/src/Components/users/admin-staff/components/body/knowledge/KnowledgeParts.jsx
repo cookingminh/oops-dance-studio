@@ -1,5 +1,5 @@
 import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from '@nextui-org/react';
-import { LuBadgeCheck, LuFileEdit, LuFileText, LuLightbulb } from 'react-icons/lu';
+import { LuBadgeCheck, LuFileEdit, LuFileText } from 'react-icons/lu';
 import { useI18n } from '@/i18n/i18nContext';
 import { CATEGORY_ICONS, STATUSES } from './knowledgeModel';
 import { TEMPLATES } from './templates';
@@ -66,30 +66,5 @@ export const TemplatePicker = ({ onPick }) => {
             </div>
             <small className="kbTemplatesNote">{t('Or just start writing below. Highlighted blanks are yours to fill in; a click selects one.')}</small>
         </section>
-    );
-};
-
-const TIPS = [
-    'One topic per article.',
-    'Short, factual sentences.',
-    'Only real prices and real rules.',
-    'Customers may read this: nothing private or internal.',
-];
-
-// How to write for the assistant.
-export const WritingTips = () => {
-    const { t } = useI18n();
-    return (
-        <aside className="kbTips" aria-label={t('Writing for the assistant')}>
-            <strong>
-                <LuLightbulb aria-hidden="true" />
-                {t('Writing for the assistant')}
-            </strong>
-            <ul>
-                {TIPS.map((tip) => (
-                    <li key={tip}>{t(tip)}</li>
-                ))}
-            </ul>
-        </aside>
     );
 };

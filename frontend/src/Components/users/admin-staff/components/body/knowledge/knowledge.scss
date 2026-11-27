@@ -317,54 +317,6 @@ $amber: hsl(28, 60%, 26%);
     list-style: disc;
 }
 
-.adminShell .kbTips {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .4rem 1.1rem;
-    padding: .75rem 1rem;
-    border: 1px solid var(--ad-border);
-    border-radius: var(--ad-radius);
-    background: var(--ad-surface);
-    font-size: .88rem;
-
-    strong {
-        display: inline-flex;
-        align-items: center;
-        gap: .4rem;
-
-        svg {
-            color: var(--ad-primary);
-        }
-    }
-
-    ul {
-        display: flex;
-        flex-wrap: wrap;
-        gap: .2rem 1.4rem;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-        color: var(--ad-muted);
-    }
-
-    li {
-        position: relative;
-        padding-left: .8rem;
-
-        &::before {
-            content: '';
-            position: absolute;
-            top: .55em;
-            left: 0;
-            width: .32rem;
-            height: .32rem;
-            border-radius: 50%;
-            background: var(--ad-primary);
-        }
-    }
-}
-
 .adminShell .kbGrid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -2,7 +2,9 @@
 // will look (the editor itself: knowledge-editor.spec.js) or in Markdown with a live preview, save it as a draft, publish
 // it, change it while published, unpublish and delete it; what isn't saved is kept in the browser and offered again; the
 // list's filters and search stay in the URL; visitors, guests and instructors get neither the page nor the rows (their
-// own JWTs); slug, editor and times are the server's. Works on articles of its own (titles "E2E …", deleted afterwards).
+// own JWTs); slug, editor and times are the server's. Saving says how it went in a toast that goes by itself; how the
+// page works is in its guide (?), not in notices on the page. Works on articles of its own (titles "E2E …", deleted
+// afterwards).
 import { test, expect } from '@playwright/test';
 import { expectToast, login, pathname, pickOption, rest, token } from './support.js';
 
@@ -131,15 +133,46 @@ test('staff open it from the sidebar; "Ask the assistant" waits for later', asyn
     await expect(row(OTHER)).toContainText(`Edited by ${names.get(staff.id)} · just now`);
 });
 
-test('a new article: tips, what is missing, written as it looks, saved as a draft', async () => {
+test('the page guide (?) explains it, on the list and in the editor', async () => {
+    await page.goto('/admin/knowledge');
+    const help = page.locator('.adminTopBar').getByRole('button', { name: 'How this page works' });
+    await help.click();
+    const guide = page.getByRole('dialog');
+    await expect(guide.getByRole('heading', { level: 2 })).toHaveText('Using the AI knowledge page');
+    await expect(guide.locator('.gmSection h3')).toHaveText([
+        /Drafts and published articles$/,
+        /Changing a published article$/,
+        /What goes in an article$/,
+        /Writing for the assistant$/,
+        /Nothing typed is lost$/,
+    ]);
+    await expect(guide).toContainText('press Unpublish first so the assistant doesn’t use a half-finished text');
+    await expect(guide).toContainText('leave out anything private or internal');
+    // Prices, times, free rooms and the cancellation policy come from the app, not from articles.
+    await expect(guide).toContainText('Leave them out of articles: a number copied here goes out of date.');
+    await expect(guide.locator('.gmSection').nth(2).locator('.gxListRow')).toHaveText([
+        /Which class for a beginner\?.*Article$/,
+        /Can I park my motorbike\?.*Article$/,
+        /How much is the K-pop Dance class\?.*From the app$/,
+        /Is a room free on Saturday evening\?.*From the app$/,
+        /How much back if I cancel\?.*From the app$/,
+    ]);
+    await guide.getByRole('button', { name: 'Got it' }).click();
+    await expect(guide).toBeHidden();
+
+    // The editor has the same guide, and no standing notice on a published article.
+    await openArticle(OTHER);
+    await expect(pill()).toHaveText('Published');
+    await expect(page.locator('.kbEditor .kbNotice')).toHaveCount(0);
+    await help.click();
+    await expect(page.getByRole('dialog').getByRole('heading', { level: 2 })).toHaveText('Using the AI knowledge page');
+    await page.getByRole('dialog').getByRole('button', { name: 'Got it' }).click();
+    await page.goto('/admin/knowledge');
+});
+
+test('a new article: what is missing, written as it looks, saved as a draft', async () => {
     await page.getByRole('button', { name: 'New article' }).click();
     await expect(page).toHaveURL(/\/admin\/knowledge\/new$/);
-    await expect(page.locator('.kbTips li')).toHaveText([
-        'One topic per article.',
-        'Short, factual sentences.',
-        'Only real prices and real rules.',
-        'Customers may read this: nothing private or internal.',
-    ]);
 
     await button('Publish').click();
     const missing = page.locator('.kbMissing');
@@ -209,7 +242,9 @@ test('publish it: the server notes when', async () => {
     await button('Publish').click();
     await expectToast(page, 'Article published');
     await expect(pill()).toHaveText('Published');
-    await expect(page.locator('.kbNotice')).toContainText('saving changes the published text at once');
+    // The toast goes by itself, and nothing stays on the page to say it's published (the pill does).
+    await expect(page.getByRole('status').filter({ hasText: 'Article published' })).toHaveCount(0, { timeout: 8_000 });
+    await expect(page.locator('.kbEditor .kbNotice')).toHaveCount(0);
     const article = await saved();
     expect(article.status).toBe('published');
     expect(Math.abs(Date.now() - Date.parse(article.published_at))).toBeLessThan(60_000);
@@ -531,7 +566,14 @@ test('it reads in Vietnamese too', async () => {
     await expect(row(OTHER)).toContainText('Nội quy');
     await row(OTHER).getByRole('link').click();
     await expect(page.locator('.kbEditorActions').getByRole('button', { name: 'Gỡ xuống' })).toBeVisible();
-    await expect(page.locator('.kbTips')).toContainText('đừng ghi thông tin nội bộ');
+    await page.locator('.adminTopBar').getByRole('button', { name: 'Cách dùng trang này' }).click();
+    const guide = page.getByRole('dialog');
+    await expect(guide.getByRole('heading', { level: 2 })).toHaveText('Cách dùng trang Kiến thức cho AI');
+    await expect(guide).toContainText('bấm Gỡ xuống trước, sửa xong rồi đăng lại');
+    await expect(guide).toContainText('đừng ghi thông tin nội bộ');
+    await expect(guide).toContainText('Đừng chép những thông tin này vào tài liệu');
+    await expect(guide.locator('.gmSection').nth(2).locator('.gxListRow').last()).toHaveText(/Huỷ thì được hoàn bao nhiêu\?.*Lấy từ app$/);
+    await guide.getByRole('button', { name: 'Đã hiểu' }).click();
     expect(await page.evaluate(() => [...(window.__i18nMissing ?? [])])).toEqual([]);
     await page.locator('.adminTopBar').getByRole('button', { name: 'English' }).click();
 });

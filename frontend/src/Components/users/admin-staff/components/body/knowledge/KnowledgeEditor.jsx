@@ -14,7 +14,7 @@ import SectionCard from '../../common/SectionCard';
 import Segmented from '../../common/Segmented';
 import { fadeUp } from '../../common/motion';
 import { draftKey, editedText, excerptOf, fieldsOf, missingOf, payloadOf, whenText } from './knowledgeModel';
-import { DiscardDialog, StatusPill, TemplatePicker, WritingTips } from './KnowledgeParts';
+import { DiscardDialog, StatusPill, TemplatePicker } from './KnowledgeParts';
 
 const VisualEditor = lazy(() => import('./editor/VisualEditor'));
 const KnowledgePreview = lazy(() => import('./KnowledgePreview'));
@@ -40,7 +40,8 @@ class EditorBoundary extends Component {
 // /admin/knowledge/new and /admin/knowledge/:id: the article's title, category and text. The text is written as it will
 // look (editor/VisualEditor.jsx) and stored as Markdown; the Markdown itself, with a live preview, is a button away, and
 // opens by itself for a text the visual editor can't show.
-// A draft is saved, published or deleted; a published one is changed (at once), unpublished or deleted.
+// A draft is saved, published or deleted; a published one is changed (at once), unpublished or deleted. Each of these
+// says how it went in a toast; how drafts, publishing and writing for the assistant work is in the page's guide (?).
 // What isn't saved is kept in this browser (lib/unsavedArticles.js): leaving loses nothing, and coming back asks whether
 // to carry on with it (or carries on right away, from the list's unsaved draft: location.state.restore).
 const KnowledgeEditor = ({ id = null }) => {
@@ -287,11 +288,6 @@ const KnowledgeEditor = ({ id = null }) => {
                     </ul>
                 </div>
             )}
-            {published && (
-                <p className="kbNotice">{t('This article is published: saving changes the published text at once. To rework it out of sight, unpublish it first.')}</p>
-            )}
-
-            <WritingTips />
 
             {mode === 'markdown' && (
                 <Segmented

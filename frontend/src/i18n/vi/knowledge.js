@@ -35,13 +35,6 @@ export default {
     'No article fits': 'Không có tài liệu nào khớp',
     'Show every article': 'Xem tất cả tài liệu',
 
-    // Writing tips
-    'Writing for the assistant': 'Viết cho trợ lý AI',
-    'One topic per article.': 'Mỗi tài liệu một chủ đề.',
-    'Short, factual sentences.': 'Câu ngắn, đúng sự thật.',
-    'Only real prices and real rules.': 'Chỉ ghi giá thật, quy định thật.',
-    'Customers may read this: nothing private or internal.': 'Khách có thể đọc được: đừng ghi thông tin nội bộ.',
-
     // The editor
     'Back to the articles': 'Về danh sách tài liệu',
     'The article': 'Nội dung',
@@ -56,7 +49,6 @@ export default {
     'Save draft': 'Lưu nháp',
     Publish: 'Đăng',
     Unpublish: 'Gỡ xuống',
-    'This article is published: saving changes the published text at once. To rework it out of sight, unpublish it first.': 'Tài liệu này đã đăng: lưu là đổi ngay bản đã đăng. Muốn sửa kín thì gỡ xuống trước.',
     'This article doesn’t exist any more': 'Tài liệu này không còn nữa',
 
     // Writing as it looks (the visual editor)
