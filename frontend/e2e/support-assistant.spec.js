@@ -7,6 +7,8 @@
 //     replying…" shows until the reply arrives; the reply is formatted
 //   * busy (503): a line says staff will answer, the chat goes on
 //   * a hand-over (or staff taking the conversation) stops the calls; staff carry on
+//   * staff see in the Inbox what the assistant did (answered, handed over); the Activity page names the bot as
+//     the AI assistant; the bot isn't a person on the People page
 //   * at night, with the assistant, a person can still ask; without a bot the studio is offline as before
 // The bot and the chat hours are set with psql in the database container (no service-role key) and put back after.
 import http from 'node:http';
@@ -203,6 +205,53 @@ test('staff taking a conversation switch the assistant off', async ({ browser })
         expect(calls.length, 'no call once staff have it').toBe(asked);
     } finally {
         await second.close();
+    }
+});
+
+test('staff see in the Inbox what the assistant did; the Activity page names it', async ({ browser }) => {
+    const staff = await browser.newPage();
+    try {
+        await login(staff, 'staff@demo.oopsdance.test');
+        await staff.goto('/admin/inbox');
+        // Both wait for staff: the hand-over, and the one Nam took after the assistant answered.
+        const handed = staff.locator('.inboxRow').filter({ hasText: `Assistant chat ${RUN}` });
+        const taken = staff.locator('.inboxRow').filter({ hasText: `Assistant taken ${RUN}` });
+        await expect(handed.locator('.inboxChip.isHandedOver')).toHaveText('Handed over by AI');
+        await expect(taken.locator('.inboxChip.isAssistant')).toHaveText('Answered by AI');
+        await expect(handed.locator('.inboxRowPreview')).toContainText('Mình chờ nhé.');
+
+        await handed.click();
+        const thread = staff.locator('.inboxThread');
+        await expect(thread.locator('.inboxNote.is-handed_over')).toContainText('The assistant handed the chat to staff');
+        await expect(thread.locator('.inboxMsg.is-studio .chatMd strong').first()).toHaveText('Studio A');
+    } finally {
+        await staff.close();
+    }
+
+    const admin = await browser.newPage();
+    try {
+        await login(admin, 'admin@demo.oopsdance.test');
+        await admin.goto(`/admin/activity?q=${RUN}`);
+        const line = admin.locator('.alogItem').filter({ hasText: `Assistant bot ${RUN} handed Assistant chat ${RUN}’s chat to staff` });
+        await expect(line).toHaveCount(1);
+        await expect(line.locator('.roleChip')).toHaveText('AI assistant');
+    } finally {
+        await admin.close();
+    }
+});
+
+test('the bot is not a person on the People page', async ({ browser }) => {
+    await signUp('people');
+    const admin = await browser.newPage();
+    try {
+        await login(admin, 'admin@demo.oopsdance.test');
+        await admin.goto('/admin/users');
+        await admin.getByLabel('Search people').fill(`Assistant ${RUN}`); // (digits alone search phone numbers)
+        const everyone = admin.getByRole('list', { name: 'Everyone at the studio' });
+        await expect(everyone.getByRole('button').filter({ hasText: `Assistant people ${RUN}` })).toBeVisible();
+        await expect(everyone.getByText(`Assistant bot ${RUN}`)).toHaveCount(0);
+    } finally {
+        await admin.close();
     }
 });
 

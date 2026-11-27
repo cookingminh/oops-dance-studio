@@ -110,6 +110,18 @@ export default {
     '{actor} asked to close {count} chats': '{actor} hỏi đóng {count} cuộc trò chuyện',
     '{count} chats closed by themselves after 24 hours': '{count} cuộc trò chuyện tự đóng sau 24 giờ',
 
+    // The assistant (answers first; staff carry on after a hand-over)
+    'The assistant handed the chat to staff': 'Trợ lý AI đã chuyển cuộc trò chuyện cho staff',
+    'The assistant handed the chat to staff while the studio was closed': 'Trợ lý AI đã chuyển cuộc trò chuyện cho staff lúc studio đã nghỉ',
+    'Handed to staff by the assistant': 'Trợ lý AI đã chuyển cho staff',
+    'Handed over by AI': 'AI đã chuyển',
+    'Answered by AI': 'AI đã trả lời',
+    '{actor} handed {name}’s chat to staff': '{actor} chuyển tin nhắn của {name} cho staff',
+    'While the studio was closed': 'Lúc studio đã nghỉ',
+    '{actor} handed {count} chats to staff': '{actor} chuyển {count} cuộc trò chuyện cho staff',
+    'Handed to staff': 'Chuyển cho staff',
+    'AI assistant': 'Trợ lý AI',
+
     // Who joined (taking a chat, answering it first, or being handed it)
     '{name} joined the chat': '{name} đã vào cuộc trò chuyện',
     'Joined the chat': 'Đã vào cuộc trò chuyện',

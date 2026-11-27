@@ -4,7 +4,7 @@ import { LuInbox } from 'react-icons/lu';
 import { useI18n } from '@/i18n/i18nContext';
 import { formatClock } from '@/lib/format';
 import { ErrorMessage, Loading } from '@/ui/feedback/AsyncState';
-import { INBOX_TABS, TOPIC_OPTIONS, URGENT_MINUTES, durationText, minutesSince, previewOf, studioDateOf, topicLabel } from './inboxModel';
+import { INBOX_TABS, TOPIC_OPTIONS, URGENT_MINUTES, assistantChip, durationText, minutesSince, previewOf, studioDateOf, topicLabel } from './inboxModel';
 
 // The left column: Waiting / Answered / Closed (ARIA tabs), a topic filter and the conversations.
 const InboxList = ({ tab, onTab, topic, onTopic, counts, list, selectedId, onOpen, now, meId }) => {
@@ -85,6 +85,7 @@ const InboxList = ({ tab, onTab, topic, onTopic, counts, list, selectedId, onOpe
                     <ul className="inboxRows">
                         {rows.map((row) => {
                             const preview = previewOf(row, i18n);
+                            const assistant = assistantChip(row, i18n);
                             const urgent = tab === 'waiting' && minutesSince(row.waiting_since, now) > URGENT_MINUTES;
                             const unread = row.unread > 0 && tab !== 'closed';
                             return (
@@ -103,6 +104,7 @@ const InboxList = ({ tab, onTab, topic, onTopic, counts, list, selectedId, onOpe
                                         <span className="inboxRowTopic">
                                             {t(topicLabel(row.category))}
                                             {row.status === 'closing' && <span className="inboxChip isClosing">{t('Asked to close')}</span>}
+                                            {assistant && <span className={`inboxChip ${assistant.tone}`}>{assistant.text}</span>}
                                         </span>
                                         <span className={`inboxRowPreview is-${preview.who}`}>
                                             {preview.who === 'studio' && <span className="inboxRowWho">{t('Studio:')} </span>}

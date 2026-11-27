@@ -186,7 +186,7 @@ export const ACTIONS = {
         knowledge_unpublished: 'Knowledge article unpublished',
         knowledge_deleted: 'Knowledge article deleted',
     },
-    support: { claimed: 'Taken', handed_over: 'Handed over', close_asked: 'Asked to close', closed: 'Closed' },
+    support: { claimed: 'Taken', handed_over: 'Handed over', close_asked: 'Asked to close', closed: 'Closed', handed_to_staff: 'Handed to staff' },
 };
 export const actionLabel = (area, action) => ACTIONS[area]?.[action] ?? action;
 

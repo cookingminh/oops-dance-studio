@@ -47,8 +47,9 @@ import { unwrap } from './errors';
 //              knowledge_created · knowledge_updated · knowledge_published · knowledge_unpublished · knowledge_deleted
 //              (entity knowledge_articles, label = the article's title; never its text) [category, status]
 //   support    claimed [category, auto (by answering first), to] · handed_over [category, to, from] ·
-//              close_asked [category] · closed [category, by: 'customer' | 'system'] (entity support_threads, label and
-//              subject the person who asked; actor null = the system; never the message text)
+//              close_asked [category] · closed [category, by: 'customer' | 'system'] · handed_to_staff [category,
+//              after_hours] (the assistant passed it to staff; actor the bot, role 'bot') (entity support_threads, label
+//              and subject the person who asked; actor null = the system; never the message text)
 // `changes` (plain edits): { column: { from, to } }.
 
 export const ACTIVITY_AREAS = ['bookings', 'classes', 'routines', 'students', 'sessions', 'roll_call', 'tuition', 'expenses', 'payroll', 'rooms', 'users', 'settings', 'support'];

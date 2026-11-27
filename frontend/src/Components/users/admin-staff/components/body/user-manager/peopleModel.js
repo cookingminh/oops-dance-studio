@@ -1,4 +1,4 @@
-import { LuAlertTriangle, LuBriefcase, LuGraduationCap, LuMusic2, LuShieldCheck, LuSparkles, LuUser } from 'react-icons/lu';
+import { LuAlertTriangle, LuBot, LuBriefcase, LuGraduationCap, LuMusic2, LuShieldCheck, LuSparkles, LuUser } from 'react-icons/lu';
 import { formatTime } from '@/lib/format';
 import { EASE_OUT } from '../../common/motion';
 
@@ -11,6 +11,9 @@ export const KINDS = {
     instructor: { role: 'instructor', label: 'Instructor', plural: 'Instructors', icon: LuMusic2, tone: 'blue' },
     staff: { role: 'staff', label: 'Staff', plural: 'Staff', icon: LuBriefcase, tone: 'emerald' },
     admin: { role: 'admin', label: 'Admin', plural: 'Admins', icon: LuShieldCheck, tone: 'rose' },
+    // The chat assistant's own account (role 'bot', set up in the SQL editor): not a person, so not on this page;
+    // its chip shows where it acts (the Activity page).
+    bot: { role: 'bot', label: 'AI assistant', plural: 'AI assistant', icon: LuBot, tone: 'slate' },
 };
 export const KIND_ORDER = ['student', 'guest', 'instructor', 'staff', 'admin'];
 
@@ -94,7 +97,7 @@ export function buildPeople(directory, month) {
         taughtBy.get(cls.instructor_id).push(cls);
     }
 
-    return directory.profiles.map((profile) => {
+    return directory.profiles.filter((profile) => profile.role !== 'bot').map((profile) => {
         const enrolments = enrolmentsOf.get(profile.id) ?? [];
         const teaches = taughtBy.get(profile.id) ?? [];
         const kind = profile.role === 'guest' ? (enrolments.length ? 'student' : 'guest') : profile.role;

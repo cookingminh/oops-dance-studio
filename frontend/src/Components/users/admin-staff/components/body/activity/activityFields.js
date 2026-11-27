@@ -8,7 +8,7 @@ import { studioDateOf } from './activityModel';
 // The drawer's "what changed" table (human field labels, values formatted) and the link to the
 // place a record lives. Labels are English i18n keys.
 
-export const ROLE_LABELS = { admin: 'Admin', staff: 'Staff', instructor: 'Instructor', guest: 'Guest', student: 'Student' };
+export const ROLE_LABELS = { admin: 'Admin', staff: 'Staff', instructor: 'Instructor', guest: 'Guest', student: 'Student', bot: 'AI assistant' };
 
 const FIELD_LABELS = {
     status: 'Status',

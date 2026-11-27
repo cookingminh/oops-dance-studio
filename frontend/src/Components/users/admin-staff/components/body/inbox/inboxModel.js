@@ -48,6 +48,10 @@ export function eventText(message, customer, { t }) {
             return t('Closed by itself after 24 hours without an answer');
         case 'paused':
             return t('Paused for the night — the studio was closed');
+        case 'handed_over':
+            return t('The assistant handed the chat to staff');
+        case 'handed_over_later':
+            return t('The assistant handed the chat to staff while the studio was closed');
         default:
             return '';
     }
@@ -61,7 +65,16 @@ const EVENT_SHORT = {
     closed: 'Closed the chat',
     auto_closed: 'Closed after 24 hours',
     paused: 'Paused for the night',
+    handed_over: 'Handed to staff by the assistant',
+    handed_over_later: 'Handed to staff by the assistant',
 };
+
+// What the assistant did in a conversation, for its row: handed it over, or answered in it (else null).
+export function assistantChip(row, { t }) {
+    if (row.handed_over) return { tone: 'isHandedOver', text: t('Handed over by AI') };
+    if (row.ai_replied) return { tone: 'isAssistant', text: t('Answered by AI') };
+    return null;
+}
 
 // The last message of a row: { who: 'customer' | 'studio' | 'note', text }.
 export function previewOf(row, { t }) {

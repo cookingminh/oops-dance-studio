@@ -253,6 +253,17 @@
         background: hsl(40, 95%, 92%);
         color: hsl(30, 85%, 34%);
     }
+
+    // What the assistant did (assistantChip): answered in it, or handed it over to staff.
+    &.isAssistant {
+        background: hsl(210, 85%, 95%);
+        color: hsl(212, 62%, 40%);
+    }
+
+    &.isHandedOver {
+        background: hsl(18, 90%, 94%);
+        color: hsl(16, 70%, 38%);
+    }
 }
 
 .adminShell .inboxEmpty,

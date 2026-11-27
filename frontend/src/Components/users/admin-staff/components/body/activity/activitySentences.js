@@ -491,6 +491,8 @@ const SUPPORT = (row, fmt) => {
             m.by === 'system' || !row.actor_id ? '{name}’s chat closed by itself after 24 hours without an answer' : '{name} closed their chat',
             [topic],
         ],
+        // The assistant (the bot account) passed it to staff.
+        handed_to_staff: ['{actor} handed {name}’s chat to staff', [topic, m.after_hours && fmt.t('While the studio was closed')]],
     }[row.action];
     return out && { key: out[0], vars: { to: m.to ?? fmt.t('someone') }, facts: out[1] };
 };
@@ -557,6 +559,7 @@ const PLURALS = {
     'users.account_created': (rows, fmt, system) => (system ? { key: '{count} people signed up' } : null),
     'support.claimed': () => ({ key: '{actor} took {count} chats' }),
     'support.handed_over': () => ({ key: '{actor} handed over {count} chats' }),
+    'support.handed_to_staff': () => ({ key: '{actor} handed {count} chats to staff' }),
     'support.close_asked': () => ({ key: '{actor} asked to close {count} chats' }),
     'support.closed': (rows, fmt, system) => (system ? { key: '{count} chats closed by themselves after 24 hours' } : null),
     'settings.banner_updated': (rows) =>
