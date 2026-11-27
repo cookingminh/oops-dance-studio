@@ -68,6 +68,7 @@ select tests.create_user('00000000-0000-4000-b000-000000000272', 'chat-admin@tes
 select tests.create_user('00000000-0000-4000-b000-000000000273', 'chat-a@test.local', 'guest', 'Chat Student A');
 select tests.create_user('00000000-0000-4000-b000-000000000274', 'chat-b@test.local', 'guest', 'Chat Student B');
 select tests.create_user('00000000-0000-4000-b000-000000000275', 'chat-teacher@test.local', 'instructor', 'Chat Teacher');
+update private.ai_config set bot_user_id = null where id = 1;  -- the hours as without the assistant (migration 003500)
 
 -- ---------------------------------------------------------------------------
 -- The hours (defaults 08:00 / 21:45 / 22:00, studio time; set here, a used database may have others)
