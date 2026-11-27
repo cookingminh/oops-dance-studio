@@ -93,4 +93,18 @@ export default {
     Sent: 'Đã gửi',
     Seen: 'Đã xem',
     'Thanks for chatting with us.': 'Cảm ơn bạn đã trò chuyện cùng studio.',
+
+    // The assistant (answers first, at any hour)
+    'The assistant answers now · staff until {closes}': 'Trợ lý AI đang trả lời · staff đến {closes}',
+    'The assistant answers now · staff from {opens}': 'Trợ lý AI đang trả lời · staff quay lại lúc {opens}',
+    'Pick a topic and write your question. The assistant answers right away; staff reply {opens}–{closes}.':
+        'Chọn chủ đề rồi viết câu hỏi nhé. Trợ lý AI trả lời ngay, staff hỗ trợ trong khung {opens}–{closes}.',
+    'The assistant is helping you': 'Trợ lý AI đang hỗ trợ bạn',
+    'The assistant is replying…': 'Trợ lý đang trả lời…',
+    'The assistant can’t answer right now. Staff will reply soon.': 'Trợ lý chưa trả lời được lúc này. Staff sẽ trả lời bạn ngay khi có thể.',
+    'The assistant can’t answer right now. Staff will reply from {opens}.': 'Trợ lý chưa trả lời được lúc này. Staff sẽ trả lời bạn từ {opens}.',
+    'The assistant passed your chat to the studio. Someone will join soon.':
+        'Trợ lý đã chuyển cuộc trò chuyện cho staff. Sẽ có người vào hỗ trợ bạn ngay.',
+    'The assistant passed your chat to the studio. Staff will carry on from {opens}.':
+        'Trợ lý đã chuyển cuộc trò chuyện cho staff. Staff sẽ trả lời tiếp từ {opens}.',
 };

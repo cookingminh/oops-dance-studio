@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { LuHistory, LuLoader2, LuPhone, LuX } from 'react-icons/lu';
 import { useI18n } from '@/i18n/i18nContext';
+import { assistantOn } from '@/services/assistant';
 import { listMyThreads } from '@/services/support';
 import { PHONE } from '@/Components/HomePage/Components/NavBar/contactInfo';
 import logoMark from '@/assets/images/logo-mark.webp';
@@ -12,12 +13,12 @@ import { isOnline, statusLine } from './supportText';
 export const PANEL_ID = 'support-panel';
 
 // The chat panel above the bubble (full screen on phones). Views: signed out, a new question (or "offline"
-// when the studio isn't taking new ones), a conversation, past chats.
+// when nobody takes new ones: the studio is closed and there is no assistant), a conversation, past chats.
 const SupportPanel = ({ status, refresh, onClose, signedIn, userId, firstName, role, draft, setDraft }) => {
     const { t, tn } = useI18n();
     const reduceMotion = useReducedMotion();
     const panelRef = useRef(null);
-    // { name: 'loading' | 'signedOut' | 'home' | 'thread' | 'history', threadId? }
+    // { name: 'loading' | 'signedOut' | 'home' | 'thread' | 'history', threadId?, ask? (just started: ask the assistant) }
     const [view, setView] = useState({ name: signedIn ? 'loading' : 'signedOut' });
 
     // Where to start: the open chat; else the latest one with an unread answer (e.g. closed by the system);
@@ -88,13 +89,14 @@ const SupportPanel = ({ status, refresh, onClose, signedIn, userId, firstName, r
             <SupportThread
                 key={view.threadId}
                 threadId={view.threadId}
+                askFirst={Boolean(view.ask)}
                 status={status}
                 userId={userId}
                 onChanged={refresh}
                 onNewQuestion={() => setView({ name: 'home' })}
             />
         );
-    } else if (status && status.phase !== 'open') {
+    } else if (status && status.phase !== 'open' && !assistantOn(status)) {
         body = <OfflineView status={status} onHistory={history} />;
     } else {
         body = (
@@ -107,7 +109,7 @@ const SupportPanel = ({ status, refresh, onClose, signedIn, userId, firstName, r
                 setDraft={setDraft}
                 onChanged={refresh}
                 onStarted={(threadId) => {
-                    setView({ name: 'thread', threadId });
+                    setView({ name: 'thread', threadId, ask: true });
                     refresh();
                 }}
             />
@@ -143,7 +145,7 @@ const SupportPanel = ({ status, refresh, onClose, signedIn, userId, firstName, r
                         <span className={`supportDotInline ${online ? 'is-online' : 'is-offline'}`} aria-hidden="true" />
                         {statusLine(t, status)}
                     </p>
-                    {online && status?.reply_minutes && (
+                    {status?.phase !== 'closed' && status?.reply_minutes && (
                         <p className="supportReplyHint">
                             {tn(status.reply_minutes, 'Usually replies in ~{count} minute', 'Usually replies in ~{count} minutes')}
                         </p>

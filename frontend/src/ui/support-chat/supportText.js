@@ -1,3 +1,4 @@
+import { assistantOn } from '@/services/assistant';
 import { TOPIC_LABELS } from '@/services/support';
 import { markdownLine } from '@/ui/chat-markdown/plainText';
 
@@ -19,7 +20,8 @@ export function dayLabel(i18n, timestamp) {
     return i18n.formatDate(day, 'long');
 }
 
-export const isOnline = (status) => Boolean(status) && status.phase !== 'closed';
+// Someone answers now: the studio during its hours, the assistant at any hour.
+export const isOnline = (status) => Boolean(status) && (status.phase !== 'closed' || assistantOn(status));
 
 // "08:00–22:00" never breaks across lines (word joiners around the dash).
 const keepRanges = (text) => text.replace(/(\d)–(\d)/g, '$1⁠–⁠$2');
@@ -29,6 +31,11 @@ export function statusLine(t, status) {
     if (!status) return '';
     const vars = { opens: status.opens, last_start: status.last_start, closes: status.closes };
     if (status.phase === 'open') return keepRanges(t('Online · {opens}–{closes}', vars));
+    if (assistantOn(status)) {
+        return status.phase === 'last_call'
+            ? t('The assistant answers now · staff until {closes}', vars)
+            : t('The assistant answers now · staff from {opens}', vars);
+    }
     if (status.phase === 'last_call') return t('New questions until {last_start} · open chats until {closes}', vars);
     return t('Offline · back at {opens}', vars);
 }
@@ -51,16 +58,22 @@ export function eventText(t, event, status, name) {
             return t('The studio is closed for tonight. If this isn’t sorted yet, staff will carry on from {opens}.', {
                 opens: status?.opens ?? '08:00',
             });
+        case 'handed_over':
+            return t('The assistant passed your chat to the studio. Someone will join soon.');
+        case 'handed_over_later':
+            return t('The assistant passed your chat to the studio. Staff will carry on from {opens}.', { opens: status?.opens ?? '08:00' });
         default:
             return '';
     }
 }
 
-// The chip next to the topic: closed, asked to close, who is helping, or still waiting for someone.
-export function threadState(t, thread) {
+// The chip next to the topic: closed, asked to close, who is helping (the assistant, while it answers), or still
+// waiting for someone.
+export function threadState(t, thread, assistant = false) {
     if (thread.status === 'closed') return { tone: 'closed', text: t('Chat closed') };
     if (thread.status === 'closing') return { tone: 'closing', text: t('Is it sorted?') };
     if (thread.assigned_name) return { tone: 'open', text: t('{name} is helping you', { name: thread.assigned_name }) };
+    if (assistant) return { tone: 'open', text: t('The assistant is helping you') };
     return { tone: 'waiting', text: t('Waiting for staff') };
 }
 
@@ -75,6 +88,12 @@ export const initialOf = (name) => (name ?? '').trim().charAt(0).toLocaleUpperCa
 
 // "Nam is typing…" (the studio's side, while the person waits for the answer).
 export const typingText = (t, name) => (name ? t('{name} is typing…', { name }) : t('The studio is typing…'));
+
+// The assistant couldn't answer (busy, an error, or no reply in time): staff will, now or from opening time.
+export const assistantMissedText = (t, status) =>
+    status?.phase === 'closed'
+        ? t('The assistant can’t answer right now. Staff will reply from {opens}.', { opens: status?.opens ?? '08:00' })
+        : t('The assistant can’t answer right now. Staff will reply soon.');
 
 // Who wrote a message on the studio's side.
 export function senderLabel(t, message) {

@@ -5,6 +5,7 @@ import { LuCheck, LuChevronLeft, LuChevronRight, LuFacebook, LuLoader2, LuLogIn,
 import { useI18n } from '@/i18n/i18nContext';
 import { useToast } from '@/ui/feedback/toastContext';
 import { EMAIL, PHONE, SOCIALS } from '@/Components/HomePage/Components/NavBar/contactInfo';
+import { assistantOn } from '@/services/assistant';
 import { listMyThreads, startThread, topicsFor, uploadSupportImage } from '@/services/support';
 import SupportComposer from './SupportComposer';
 import { TOPIC_ICONS } from './topicIcons';
@@ -130,10 +131,12 @@ export const NewQuestionView = ({ status, role, userId, firstName, draft, setDra
                     </span>
                 </motion.p>
                 <p className="supportHint">
-                    {t('Pick a topic and write your question. Staff reply {opens}–{closes}; the answer shows up right here.', {
-                        opens: status?.opens ?? '08:00',
-                        closes: status?.closes ?? '22:00',
-                    })}
+                    {t(
+                        assistantOn(status)
+                            ? 'Pick a topic and write your question. The assistant answers right away; staff reply {opens}–{closes}.'
+                            : 'Pick a topic and write your question. Staff reply {opens}–{closes}; the answer shows up right here.',
+                        { opens: status?.opens ?? '08:00', closes: status?.closes ?? '22:00' }
+                    )}
                 </p>
                 <motion.div className="supportTopics" role="radiogroup" aria-label={t('Topic')} variants={CASCADE} initial="hidden" animate="shown">
                     {topicsFor(role).map((topic) => {

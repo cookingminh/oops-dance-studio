@@ -5,6 +5,7 @@ import { useI18n } from '@/i18n/i18nContext';
 import { useToast } from '@/ui/feedback/toastContext';
 import { useChatMarkdown } from '@/ui/chat-markdown/useChatMarkdown';
 import { formatClock } from '@/lib/format';
+import { ASSISTANT_WAIT_MS, askAssistant, assistantAnswers, assistantOn } from '@/services/assistant';
 import {
     TYPING_SHOWN_MS,
     answerClose,
@@ -20,13 +21,16 @@ import {
 import SupportCelebration from './SupportCelebration';
 import SupportComposer from './SupportComposer';
 import SupportWaiting from './SupportWaiting';
-import { dayLabel, eventText, initialOf, senderLabel, studioDay, threadState, topicLabel, typingText } from './supportText';
+import { assistantMissedText, dayLabel, eventText, initialOf, senderLabel, studioDay, threadState, topicLabel, typingText } from './supportText';
 
 const REFETCH_MS = 30_000; // in case Realtime is down
 const GROUP_WITHIN_MS = 5 * 60_000; // messages from the same person this close together form one group
 const SPRING = { type: 'spring', stiffness: 420, damping: 30 };
 
 const byId = (a, b) => a.id - b.id;
+// What ends the wait for the assistant: its reply, a staff member's, or the conversation going to staff.
+const ANSWERS = new Set(['handed_over', 'handed_over_later', 'joined']);
+const answers = (message) => message.sender_kind === 'ai' || message.sender_kind === 'staff' || ANSWERS.has(message.event);
 // The assistant writes in Markdown; people's messages are shown as typed.
 const inMarkdown = (message) => message.sender_kind === 'ai' && Boolean(message.body);
 const kindOf = (message) => (message.sender_kind === 'customer' ? 'customer' : message.sender_kind === 'system' ? 'system' : 'staff');
@@ -53,8 +57,11 @@ const Avatar = ({ message, small = false, pop = false }) => (
 
 // One conversation, as the person who asked sees it: the messages (live), who is helping and whether they read
 // it, "… is typing", "Is everything sorted?" when the studio asks, and the text box while the chat is open and
-// the studio is answering. Messages that arrive after the first load spring in from their side.
-const SupportThread = ({ threadId, status, userId, onChanged, onNewQuestion }) => {
+// the studio (or the assistant) is answering. Messages that arrive after the first load spring in from their side.
+// While the assistant answers the conversation (services/assistant.js), each message the person writes is sent to
+// it, and "The assistant is replying…" shows until a reply arrives (or 30 s); if it can't answer, a line says
+// staff will. `askFirst`: the conversation was just started, so its first message goes to the assistant too.
+const SupportThread = ({ threadId, askFirst = false, status, userId, onChanged, onNewQuestion }) => {
     const i18n = useI18n();
     const { t } = i18n;
     const toast = useToast();
@@ -66,6 +73,8 @@ const SupportThread = ({ threadId, status, userId, onChanged, onNewQuestion }) =
     const [answering, setAnswering] = useState(null); // true | false while the answer is on its way
     const [celebrating, setCelebrating] = useState(false);
     const [typingAt, setTypingAt] = useState(0); // the studio's last "typing" ping
+    const [asking, setAsking] = useState(null); // the assistant was asked: { afterId (the message), outcome: null | 'busy' | 'failed' | 'timeout' }
+    const askedFirst = useRef(false);
     const listRef = useRef(null);
     const firstIds = useRef(null); // the messages of the first load: they don't animate in one by one
     const typingRef = useRef(null);
@@ -147,21 +156,56 @@ const SupportThread = ({ threadId, status, userId, onChanged, onNewQuestion }) =
             .catch(() => {});
     }, [messages, urls]);
 
+    // The assistant: ask it to answer the person's message `afterId`. The chat never waits for the call.
+    const ask = useCallback(
+        (afterId) => {
+            setAsking({ afterId, outcome: null });
+            askAssistant(threadId).then((result) => {
+                if (result === 'asked') return;
+                setAsking((current) => (current?.afterId === afterId && !current.outcome ? { ...current, outcome: result } : current));
+            });
+        },
+        [threadId]
+    );
+    const replied = Boolean(asking) && (messages ?? []).some((message) => message.id > asking.afterId && answers(message));
+    useEffect(() => {
+        if (asking && replied) setAsking(null);
+    }, [asking, replied]);
+    useEffect(() => {
+        if (!asking || asking.outcome) return undefined;
+        const timer = setTimeout(
+            () => setAsking((current) => (current === asking ? { ...current, outcome: 'timeout' } : current)),
+            ASSISTANT_WAIT_MS
+        );
+        return () => clearTimeout(timer);
+    }, [asking]);
+    // A conversation just started: its first message goes to the assistant (once it's known to answer it).
+    useEffect(() => {
+        if (!askFirst || askedFirst.current || !thread || !messages || !status) return;
+        askedFirst.current = true;
+        const last = messages[messages.length - 1];
+        if (assistantAnswers(status, thread) && last?.sender_kind === 'customer') ask(last.id);
+    }, [askFirst, thread, messages, status, ask]);
+
     // The assistant's replies, formatted once the renderer has loaded (plain text until then).
     const Markdown = useChatMarkdown(Boolean(messages?.some(inMarkdown)));
 
     // Keep the newest message (or the typing dots) in view.
     const typing = Boolean(typingAt) && Boolean(thread) && thread.status !== 'closed';
+    const open = Boolean(thread) && thread.status !== 'closed';
+    const assistantTyping = open && Boolean(asking) && !asking.outcome && !replied;
+    const assistantMissed = open && Boolean(asking?.outcome) && !replied;
     useEffect(() => {
         const list = listRef.current;
         if (list) list.scrollTop = list.scrollHeight;
-    }, [messages?.length, thread?.status, typing, Markdown]);
+    }, [messages?.length, thread?.status, typing, assistantTyping, Markdown]);
 
     const send = async ({ body, file }) => {
         try {
             const imagePath = file ? await uploadSupportImage(thread.customer_id, file) : null;
             const message = await sendMessage(threadId, { body, imagePath });
             setMessages((list) => (list.some((item) => item.id === message.id) ? list : [...list, message].sort(byId)));
+            if (assistantAnswers(status, thread)) ask(message.id);
             load();
             onChanged();
             return true;
@@ -208,9 +252,13 @@ const SupportThread = ({ threadId, status, userId, onChanged, onNewQuestion }) =
 
     const closed = thread.status === 'closed';
     const phase = status?.phase ?? 'open';
-    const state = threadState(t, thread);
-    // Nobody from the studio has taken it yet: count down to the usual answer time (not at night).
-    const waitingForSomeone = !closed && !thread.assigned_to && Boolean(thread.waiting_since) && phase !== 'closed';
+    const assistant = assistantAnswers(status, thread);
+    const state = threadState(t, thread, assistant);
+    // Nobody from the studio has taken it yet: count down to the usual answer time (not at night, nor while the
+    // assistant answers it).
+    const waitingForSomeone = !closed && !thread.assigned_to && Boolean(thread.waiting_since) && phase !== 'closed' && !assistant;
+    // At night only the assistant's conversations go on.
+    const paused = phase === 'closed' && !assistant;
     // The person's latest message gets "Sent" / "Seen" (the studio opened the chat after it).
     const lastMineId = [...messages].reverse().find((message) => message.sender_kind === 'customer')?.id ?? null;
     const seen = (message) => Boolean(thread.staff_read_at) && Date.parse(thread.staff_read_at) >= Date.parse(message.created_at);
@@ -306,7 +354,29 @@ const SupportThread = ({ threadId, status, userId, onChanged, onNewQuestion }) =
                         );
                     })}
                     <AnimatePresence>
-                        {typing && (
+                        {assistantTyping && (
+                            <motion.li
+                                key="assistant"
+                                className="supportTyping isAssistant"
+                                initial={{ opacity: 0, y: 8, scale: 0.9 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.15 } }}
+                                transition={SPRING}
+                            >
+                                <Avatar message={{ sender_kind: 'ai' }} />
+                                <span className="supportTypingBubble">
+                                    <span className="supportTypingDots" aria-hidden="true">
+                                        <i />
+                                        <i />
+                                        <i />
+                                    </span>
+                                    <span className="supportTypingText" role="status">
+                                        {t('The assistant is replying…')}
+                                    </span>
+                                </span>
+                            </motion.li>
+                        )}
+                        {typing && !assistantTyping && (
                             <motion.li
                                 key="typing"
                                 className="supportTyping"
@@ -331,6 +401,19 @@ const SupportThread = ({ threadId, status, userId, onChanged, onNewQuestion }) =
             </div>
             <div className="supportFooter">
                 <AnimatePresence>
+                    {assistantMissed && (
+                        <motion.p
+                            key="missed"
+                            className="supportAssistantNote"
+                            role="status"
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: 4 }}
+                            transition={{ duration: 0.2 }}
+                        >
+                            {assistantMissedText(t, status)}
+                        </motion.p>
+                    )}
                     {waitingForSomeone && (
                         <SupportWaiting key="waiting" since={thread.waiting_since} minutes={status?.reply_minutes ?? 5} serverNow={status?.now} />
                     )}
@@ -359,7 +442,7 @@ const SupportThread = ({ threadId, status, userId, onChanged, onNewQuestion }) =
                 {closed && !celebrating && (
                     <motion.div className="supportClosedNote" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
                         <p>{t('This chat is closed.')}</p>
-                        {phase === 'open' && !status?.thread && (
+                        {(phase === 'open' || assistantOn(status)) && !status?.thread && (
                             <button type="button" className="supportPrimary" onClick={onNewQuestion}>
                                 <LuMessageSquarePlus /> {t('Ask a new question')}
                             </button>
@@ -371,9 +454,9 @@ const SupportThread = ({ threadId, status, userId, onChanged, onNewQuestion }) =
                         value={draft}
                         onChange={setDraft}
                         onSend={send}
-                        onTyping={phase !== 'closed' ? () => typingRef.current?.ping() : undefined}
+                        onTyping={!paused ? () => typingRef.current?.ping() : undefined}
                         placeholder={t('Write a message…')}
-                        disabled={phase === 'closed'}
+                        disabled={paused}
                         disabledNote={t('Chat is paused until {opens}. Your conversation stays here.', { opens: status?.opens ?? '08:00' })}
                     />
                 )}

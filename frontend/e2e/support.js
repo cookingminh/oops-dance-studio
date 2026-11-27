@@ -1,5 +1,6 @@
 // Shared helpers for the E2E specs: env, sign-in, REST calls with a real user JWT,
 // and test data read from the running stack (so the specs survive a re-seed).
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,6 +16,9 @@ if (fs.existsSync(envFile)) {
         if (match && process.env[match[1]] === undefined) process.env[match[1]] = match[2].replace(/^["']|["']$/g, '');
     }
 }
+
+// The local database's container: a few specs add what the app can't with psql in it (see dbSql).
+export const DB_CONTAINER = process.env.SUPABASE_DB_CONTAINER ?? 'supabase_db_oops-dance-studio';
 
 export const API = process.env.VITE_SUPABASE_URL;
 export const ANON = process.env.VITE_SUPABASE_ANON_KEY;
@@ -300,6 +304,22 @@ export async function setChatHours(phase) {
     const res = await rest(key, 'site_settings?id=eq.1', { method: 'PATCH', body: CHAT_HOURS[phase], prefer: 'return=representation' });
     if (res.status >= 300 || !Array.isArray(res.data) || res.data.length !== 1) throw new Error(`setChatHours(${phase}): ${JSON.stringify(res.data)}`);
 }
+
+// psql in the local database container, as postgres (one statement or a script; -q -A -t output, trimmed). Used for
+// what no app account may do (set up the assistant's bot, the chat hours) without the service-role key.
+export function canUseDb() {
+    try {
+        execFileSync('docker', ['exec', DB_CONTAINER, 'true'], { stdio: 'ignore' });
+        return true;
+    } catch {
+        return false;
+    }
+}
+export const dbSql = (statement) =>
+    execFileSync('docker', ['exec', '-i', DB_CONTAINER, 'psql', '-U', 'postgres', '-qAt', '-v', 'ON_ERROR_STOP=1'], {
+        input: statement,
+        encoding: 'utf8',
+    }).trim();
 
 // A new student account of the spec's own (sign-up, no email confirmation locally) → { email, id, jwt, name }.
 export async function signUpStudent(label, name) {

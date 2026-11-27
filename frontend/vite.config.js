@@ -29,6 +29,11 @@ export default defineConfig({
   preview: {
     proxy: youtubeFeed,
   },
+  // The chat's Markdown renderer loads on demand (ui/chat-markdown): bundle its libraries when the dev server starts,
+  // not when the first assistant reply arrives (that would reload the page and close the chat).
+  optimizeDeps: {
+    include: ['react-markdown', 'remark-gfm', 'remark-breaks'],
+  },
   build: {
     rollupOptions: {
       output: {

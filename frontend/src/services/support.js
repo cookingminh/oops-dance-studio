@@ -11,7 +11,10 @@ import { toAppError, unwrap } from './errors';
 //     'closed' (for good; a new question is a new conversation). waiting_since: the person waits for the studio.
 //   * Message: { id, thread_id, sender_kind: 'customer' | 'staff' | 'system' | 'ai', sender_id, sender_name,
 //     body, image_path, event, created_at }. System messages have an `event` instead of text:
-//     'joined' (someone took the conversation) | 'close_asked' | 'kept_open' | 'closed' | 'auto_closed' | 'paused'.
+//     'joined' (someone took the conversation) | 'close_asked' | 'kept_open' | 'closed' | 'auto_closed' | 'paused' |
+//     'handed_over' / 'handed_over_later' (the assistant passed it to staff; "later": the studio was closed).
+//   * The assistant (services/assistant.js) answers first, at any hour, while thread.ai_enabled and nobody has it;
+//     support_status().assistant says whether a bot is set up. Its messages are sender_kind 'ai' (Markdown).
 //   * Staff appear to the person by first name only ("Lê Hoàng Nam" → "Nam"): sender_name of staff messages and
 //     notes, and the thread's assigned_name (who is helping). Staff pages keep full names (support_inbox).
 //   * While nobody has taken it, the bubble counts down reply_minutes from the thread's waiting_since.
