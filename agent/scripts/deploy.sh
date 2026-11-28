@@ -9,7 +9,7 @@ PROFILE=${AWS_PROFILE:-oops}
 
 cd "$(dirname "$0")/../lambda_src"
 ZIP="$(mktemp -d)/$FUNCTION.zip"
-zip -q "$ZIP" lambda_function.py agent.py tools.py supabase_client.py config.py
+zip -q "$ZIP" lambda_function.py chat.py agent.py tools.py supabase_client.py config.py
 unzip -l "$ZIP"
 
 aws lambda update-function-code --profile "$PROFILE" --region "$REGION" \

@@ -52,13 +52,18 @@ def _text(message: dict) -> str:
 
 
 def run(question: str, jwt: str) -> dict:
-    """Run the agent loop and return the answer plus a trace (tools called, sources, token usage).
+    """One question, no history (direct invoke, eval)."""
+    return run_conversation([{"role": "user", "content": [{"text": question}]}], jwt)
 
-    The trace feeds the evaluation script; the Lambda handler only uses the answer.
+
+def run_conversation(history: list, jwt: str) -> dict:
+    """Run the agent loop on a conversation (alternating user/assistant, ending with the customer).
+
+    Returns the answer plus a trace (tools called, sources, handoff, token usage) for the chat flow and the eval.
     """
     trace = {"answer": None, "turns": 0, "stop": None, "tools": [], "sources": [], "handoff": False,
              "input_tokens": 0, "output_tokens": 0}
-    messages = [{"role": "user", "content": [{"text": question}]}]
+    messages = [dict(m) for m in history]  # never mutate the caller's list
     for turn in range(1, MAX_TURNS + 1):
         resp = client.converse(
             modelId=MODEL_ID,

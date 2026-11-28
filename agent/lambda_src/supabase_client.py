@@ -20,10 +20,19 @@ def _request(method: str, path: str, jwt: str | None = None, body=None):
         raise RuntimeError(f"Supabase {e.code}: {e.read().decode()}") from None
 
 
+def sign_in_session(email: str, password: str) -> dict:
+    """Password sign-in. Returns access_token, expires_at (unix seconds), user..."""
+    return _request("POST", "/auth/v1/token?grant_type=password", body={"email": email, "password": password})
+
+
 def sign_in(email: str, password: str) -> str:
-    """Local testing only. On Lambda the JWT comes from the customer's request."""
-    data = _request("POST", "/auth/v1/token?grant_type=password", body={"email": email, "password": password})
-    return data["access_token"]
+    """Local testing only. On Lambda the customer's JWT comes from their request."""
+    return sign_in_session(email, password)["access_token"]
+
+
+def get_user(jwt: str) -> dict:
+    """Ask Supabase Auth who owns this token. Raises RuntimeError (401) if it is invalid or expired."""
+    return _request("GET", "/auth/v1/user", jwt=jwt)
 
 
 def rpc(name: str, params: dict, jwt: str | None = None):

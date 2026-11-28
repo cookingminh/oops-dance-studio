@@ -24,6 +24,8 @@ SSM_PARAMS = {
     "SUPABASE_URL": "/oops/supabase-url",
     "SUPABASE_ANON_KEY": "/oops/supabase-anon-key",
     "KNOWLEDGE_BASE_ID": "/oops/knowledge-base-id",
+    "AI_BOT_EMAIL": "/oops/ai-bot-email",
+    "AI_BOT_PASSWORD": "/oops/ai-bot-password",   # SecureString
 }
 _cache: dict[str, str] = {}  # survives between warm invocations
 
@@ -33,5 +35,5 @@ def get(key: str) -> str:
         return os.environ[key]
     if key not in _cache:  # Lambda: read once from SSM, then reuse
         ssm = boto3.client("ssm", region_name=os.environ.get("AWS_REGION", "ap-southeast-2"))
-        _cache[key] = ssm.get_parameter(Name=SSM_PARAMS[key])["Parameter"]["Value"]
+        _cache[key] = ssm.get_parameter(Name=SSM_PARAMS[key], WithDecryption=True)["Parameter"]["Value"]
     return _cache[key]
