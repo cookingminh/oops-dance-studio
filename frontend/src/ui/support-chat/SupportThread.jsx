@@ -9,6 +9,7 @@ import { ASSISTANT_WAIT_MS, askAssistant, assistantAnswers, assistantOn } from '
 import {
     TYPING_SHOWN_MS,
     answerClose,
+    closeMyThread,
     getThread,
     joinTyping,
     listMessages,
@@ -61,6 +62,7 @@ const Avatar = ({ message, small = false, pop = false }) => (
 // While the assistant answers the conversation (services/assistant.js), each message the person writes is sent to
 // it, and "The assistant is replying…" shows until a reply arrives (or 30 s); if it can't answer, a line says
 // staff will. `askFirst`: the conversation was just started, so its first message goes to the assistant too.
+// The person can end the chat themselves (End chat, then yes), at any hour and whoever is helping.
 const SupportThread = ({ threadId, askFirst = false, status, userId, onChanged, onNewQuestion }) => {
     const i18n = useI18n();
     const { t } = i18n;
@@ -71,6 +73,7 @@ const SupportThread = ({ threadId, askFirst = false, status, userId, onChanged, 
     const [failed, setFailed] = useState(false);
     const [draft, setDraft] = useState('');
     const [answering, setAnswering] = useState(null); // true | false while the answer is on its way
+    const [ending, setEnding] = useState(null); // the person is ending the chat: 'asking' (are you sure?) | 'busy'
     const [celebrating, setCelebrating] = useState(false);
     const [typingAt, setTypingAt] = useState(0); // the studio's last "typing" ping
     const [asking, setAsking] = useState(null); // the assistant was asked: { afterId (the message), outcome: null | 'busy' | 'failed' | 'timeout' }
@@ -235,6 +238,20 @@ const SupportThread = ({ threadId, askFirst = false, status, userId, onChanged, 
     };
     const stopCelebrating = useCallback(() => setCelebrating(false), []);
 
+    // The person ends the chat themselves (any hour, whoever is helping); then they can ask something new.
+    const end = async () => {
+        setEnding('busy');
+        try {
+            setThread(await closeMyThread(threadId));
+            await load();
+            onChanged();
+            setEnding(null);
+        } catch (error) {
+            toast.error(error);
+            setEnding('asking');
+        }
+    };
+
     if (failed && !messages) {
         return (
             <div className="supportBody">
@@ -271,6 +288,11 @@ const SupportThread = ({ threadId, askFirst = false, status, userId, onChanged, 
                 <span className="supportThreadWho">
                     {thread.assigned_name && !closed && <Avatar key={thread.assigned_name} message={{ sender_name: thread.assigned_name }} small pop />}
                     <span className={`supportState is-${state.tone}`}>{state.text}</span>
+                    {mine && !closed && thread.status !== 'closing' && (
+                        <button type="button" className="supportEndBtn" onClick={() => setEnding('asking')} disabled={Boolean(ending)}>
+                            {t('End chat')}
+                        </button>
+                    )}
                 </span>
             </div>
             <div className="supportBody supportThread" ref={listRef}>
@@ -434,6 +456,27 @@ const SupportThread = ({ threadId, askFirst = false, status, userId, onChanged, 
                             </button>
                             <button type="button" className="supportGhost" onClick={() => answer(false)} disabled={answering !== null}>
                                 {answering === false && <LuLoader2 className="supportSpin" />} {t('Not yet, I still need help')}
+                            </button>
+                        </div>
+                    </motion.div>
+                )}
+                {ending && !closed && (
+                    <motion.div
+                        className="supportCloseCard isEnding"
+                        role="group"
+                        aria-label={t('End this chat?')}
+                        initial={{ opacity: 0, y: 12, scale: 0.97 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={SPRING}
+                    >
+                        <p>{t('End this chat?')}</p>
+                        <small>{t('You can ask a new question right after.')}</small>
+                        <div>
+                            <button type="button" className="supportPrimary" onClick={end} disabled={ending === 'busy'}>
+                                {ending === 'busy' ? <LuLoader2 className="supportSpin" /> : <LuCheck />} {t('Yes, end it')}
+                            </button>
+                            <button type="button" className="supportGhost" onClick={() => setEnding(null)} disabled={ending === 'busy'}>
+                                {t('Keep chatting')}
                             </button>
                         </div>
                     </motion.div>

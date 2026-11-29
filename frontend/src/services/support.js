@@ -74,6 +74,12 @@ export async function startThread({ category, body, imagePath = null, openedFrom
 }
 
 // The studio asked whether it's sorted: true closes it for good, false keeps it open → the thread row.
+// The person ends their own conversation, at any hour and whoever is helping → the closed thread (already closed:
+// unchanged).
+export async function closeMyThread(threadId) {
+    return unwrap(await supabase.rpc('support_close', { p_thread: threadId }));
+}
+
 export async function answerClose(threadId, resolved) {
     return unwrap(await supabase.rpc('support_answer_close', { p_thread: threadId, p_resolved: resolved }));
 }

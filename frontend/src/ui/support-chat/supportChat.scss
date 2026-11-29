@@ -807,6 +807,32 @@
         font-size: .8rem;
     }
 
+    // End chat (the person ends it themselves): a quiet text button after who is helping.
+    .supportEndBtn {
+        padding: .15rem .45rem;
+        border-radius: 999px;
+        color: var(--sc-muted);
+        font-size: .72rem;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: .15em;
+        transition: background-color .15s var(--sc-ease), color .15s var(--sc-ease);
+
+        &:hover:not(:disabled) {
+            background: var(--sc-soft);
+            color: var(--sc-ink);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--sc-red);
+            outline-offset: 1px;
+        }
+
+        &:disabled {
+            opacity: .5;
+        }
+    }
+
     .supportThreadTopic {
         overflow: hidden;
         font-weight: 600;
@@ -1135,6 +1161,23 @@
             margin-bottom: .55rem;
             font-size: .875rem;
             font-weight: 600;
+        }
+
+        // Ending it themselves: the question, then a line under it.
+        &.isEnding {
+            border-color: var(--sc-border);
+            background: var(--sc-soft);
+
+            p {
+                margin-bottom: .15rem;
+            }
+
+            small {
+                display: block;
+                margin-bottom: .6rem;
+                color: var(--sc-muted);
+                font-size: .78rem;
+            }
         }
 
         div {

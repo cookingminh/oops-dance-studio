@@ -94,6 +94,13 @@ export default {
     Seen: 'Đã xem',
     'Thanks for chatting with us.': 'Cảm ơn bạn đã trò chuyện cùng studio.',
 
+    // The person ends the chat themselves
+    'End chat': 'Kết thúc',
+    'End this chat?': 'Kết thúc cuộc trò chuyện này?',
+    'You can ask a new question right after.': 'Sau đó bạn có thể hỏi câu mới ngay.',
+    'Yes, end it': 'Kết thúc',
+    'Keep chatting': 'Tiếp tục trò chuyện',
+
     // The assistant (answers first, at any hour)
     'The assistant answers now · staff until {closes}': 'Trợ lý AI đang trả lời · staff đến {closes}',
     'The assistant answers now · staff from {opens}': 'Trợ lý AI đang trả lời · staff quay lại lúc {opens}',

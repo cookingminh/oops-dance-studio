@@ -521,6 +521,9 @@ studio mới xác nhận); tiền phòng còn thiếu sau ngày đã đặt. Gi�
   2. *Xong rồi* → cuộc chat đóng hẳn; câu hỏi sau là một cuộc mới.
   3. *Chưa* → cuộc chat mở lại và chờ staff. Họ nhắn tiếp thay vì bấm nút cũng tính là *Chưa*.
   4. Không trả lời trong 24 giờ → tự đóng.
+  5. Khách cũng **tự kết thúc** được: nút *Kết thúc* trên đầu cuộc chat (hỏi lại một lần). Bấm lúc nào cũng được, kể cả
+     ban đêm khi chat đang tạm dừng hay khi staff đang hỗ trợ; xong thì hỏi câu mới được ngay (có trợ lý AI thì AI trả
+     lời trước). Staff thấy cuộc đó ở tab đã đóng, ghi "… đã đóng cuộc trò chuyện".
 - **Trực tiếp như nhắn tin**: hai bên thấy "… đang nhập…" khi bên kia gõ; tin của mình hiện *Đã gửi* → *Đã xem* khi bên
   kia đã mở cuộc chat. Khung chat đóng mà staff trả lời thì cạnh bubble hiện xem trước tin nhắn ("Nam: …").
 - **Thông báo**: số đỏ trên bubble khi có tin studio chưa đọc. Staff thấy số người đang chờ cạnh menu *Tin nhắn* và một

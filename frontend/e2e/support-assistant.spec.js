@@ -10,6 +10,7 @@
 //   * staff see in the Inbox what the assistant did (answered, handed over); the Activity page names the bot as
 //     the AI assistant; the bot isn't a person on the People page
 //   * at night, with the assistant, a person can still ask; without a bot the studio is offline as before
+//   * a person ends their own chat (paused at night, staff helping) and asks something new, which the assistant answers
 // The bot and the chat hours are set with psql in the database container (no service-role key) and put back after.
 import http from 'node:http';
 import { test, expect } from '@playwright/test';
@@ -280,7 +281,47 @@ test('at night the assistant answers; a hand-over waits for the morning', async 
     }
 });
 
+test('a person ends their own chat, paused at night and taken by staff, then asks the assistant anew', async ({ browser }) => {
+    setHours('open');
+    const person = await signUp('ends');
+    const tab = await browser.newPage();
+    try {
+        await login(tab, person.email);
+        await tab.locator('.supportBubble').click();
+        await ask(tab, 'Tuition & payment', 'Mình chuyển khoản rồi mà chưa thấy cập nhật.');
+        await expect(panelOf(tab).locator('.supportMsg.is-ai')).toHaveCount(1);
+        const theirs = calls[calls.length - 1].threadId;
+        const answered = await rpc(await staffJwt(), 'support_send', { p_thread: theirs, p_body: 'Để mình kiểm tra nhé.' });
+        expect(answered.status, JSON.stringify(answered.data)).toBe(200);
+        await expect(panelOf(tab).locator('.supportState')).toHaveText('Nam is helping you');
+
+        // Night: the chat is paused for them, and they can still end it.
+        setHours('closed');
+        await tab.reload();
+        await tab.locator('.supportBubble').click();
+        const panel = panelOf(tab);
+        await expect(panel.locator('.supportComposer.isDisabled')).toContainText('Chat is paused until 00:00');
+        await panel.getByRole('button', { name: 'End chat' }).click();
+        await expect(panel.getByRole('group', { name: 'End this chat?' })).toBeVisible();
+        await panel.getByRole('button', { name: 'Yes, end it' }).click();
+        await expect(panel.locator('.supportMsg.event-closed')).toContainText('You closed this chat.');
+        await expect(panel.locator('.supportState')).toHaveText('Chat closed');
+        const closed = await rest(person.jwt, `support_threads?id=eq.${theirs}&select=status,closed_by`);
+        expect(closed.data).toEqual([{ status: 'closed', closed_by: 'customer' }]);
+
+        // Something new, at night: the assistant answers it.
+        await panel.getByRole('button', { name: 'Ask a new question' }).click();
+        await ask(tab, 'Room booking', 'Tối mai còn phòng không?');
+        await expect(panel.locator('.supportMsg.is-ai')).toHaveCount(1);
+        expect(calls[calls.length - 1].threadId).not.toBe(theirs);
+    } finally {
+        await tab.close();
+        setHours('open');
+    }
+});
+
 test('without a bot, the studio is offline at night as before', async ({ browser }) => {
+    setHours('closed');
     dbSql('select private.ai_set_bot(null);');
     const late = await signUp('late');
     const offline = await browser.newPage();
