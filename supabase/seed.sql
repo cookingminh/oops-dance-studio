@@ -419,14 +419,13 @@ select public.seed_demo_class_join_requests();
 insert into public.knowledge_articles (title, category, body, status, updated_by)
 select a.title, a.category, a.body, a.status, p.id
   from (values
-    (1, '[Ví dụ] Huỷ phòng thì được hoàn bao nhiêu?', 'policy', 'published', 'staff@demo.oopsdance.test',
+    -- No refunds, prices or times of the app's own: the assistant reads those from the app (templates.js).
+    (1, '[Ví dụ] Có được quay video trong lớp không?', 'policy', 'published', 'staff@demo.oopsdance.test',
      $md$> Bài mẫu, số liệu không có thật.
 
-- Huỷ trước **99 giờ**: hoàn 100% tiền cọc.
-- Huỷ sau 99 giờ: hoàn 11% tiền cọc.
-- Không đến: không hoàn.
-
-Tiền hoàn về tài khoản đã chuyển trong 9 ngày làm việc.$md$),
+- Được quay trong **99 phút** cuối buổi để tự luyện tập.
+- Đăng video có mặt học viên khác lên mạng: hỏi họ trước.
+- Không quay trong lúc giáo viên đang dạy động tác mới.$md$),
     (2, '[Ví dụ] Học thử có mất phí không?', 'faq', 'published', 'admin@demo.oopsdance.test',
      $md$> Bài mẫu, số liệu không có thật.
 
