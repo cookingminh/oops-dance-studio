@@ -10,10 +10,11 @@
 //   * staff see in the Inbox what the assistant did (answered, handed over); the Activity page names the bot as
 //     the AI assistant; the bot isn't a person on the People page
 //   * at night, with the assistant, a person can still ask; without a bot the studio is offline as before
-// The bot and the chat hours are set with psql in the database container (no service-role key) and put back after.
+// The bot (private.ai_create_bot) and the chat hours are set with psql in the database container (no service-role key)
+// and put back after; the bot signs in with its email and password, as the agent does.
 import http from 'node:http';
 import { test, expect } from '@playwright/test';
-import { DB_CONTAINER, canUseDb, dbSql, deleteAccount, login, rest, rpc, signUpStudent, staffJwt } from './support.js';
+import { DB_CONTAINER, PASSWORD, canUseDb, dbSql, deleteAccount, login, rest, rpc, signUpStudent, staffJwt, testEmail, token } from './support.js';
 
 test.describe.configure({ mode: 'serial' });
 test.skip(!canUseDb(), `needs the local database container (${DB_CONTAINER}) to set up the assistant's bot and the chat hours`);
@@ -105,8 +106,12 @@ function startAgent() {
 test.beforeAll(async () => {
     before = dbSql(`select concat_ws('|', s.support_opens, s.support_last_start, s.support_closes, coalesce(c.bot_user_id::text, ''))
                       from public.site_settings s, private.ai_config c where s.id = 1 and c.id = 1;`).split('|');
-    bot = await signUp('bot');
-    dbSql(`select private.ai_set_bot('${bot.id}');`);
+    // Made as the SQL editor makes it (private.ai_create_bot), and signed in as the agent does: email and password.
+    const email = testEmail('assistant-bot');
+    const id = dbSql(`select private.ai_create_bot('${email}', '${PASSWORD}', 'Assistant bot ${RUN}');`);
+    people.push(id);
+    bot = await token(email);
+    expect(bot.id, 'the bot signs in').toBe(id);
     setHours('open');
     await startAgent();
 });
