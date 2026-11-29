@@ -34,9 +34,12 @@ def _from_api_gateway(event) -> dict:
         return _response(401, {"error": "missing token"})
     try:
         status, body = chat.handle(thread_id, jwt)
-    except RuntimeError as e:  # Supabase said no (expired token, RLS)
-        print(json.dumps({"error": "supabase", "detail": str(e)[:120]}))
-        return _response(401 if "401" in str(e) else 502, {"error": "upstream"})
+    except RuntimeError as e:  # Supabase said no: bad or expired token, or a query error
+        detail = str(e)
+        print(json.dumps({"error": "supabase", "detail": detail[:160]}, ensure_ascii=False))
+        if detail.startswith(("Supabase 401", "Supabase 403")):  # Auth rejects bad tokens with 401 or 403
+            return _response(401, {"error": "invalid token"})
+        return _response(502, {"error": "upstream"})
     print(json.dumps({"chat": body.get("action"), "thread": thread_id, "handoff": body.get("handoff")}))
     return _response(status, body)
 
