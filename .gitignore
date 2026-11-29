@@ -36,3 +36,9 @@ supabase/functions/**/deno.lock
 __pycache__/
 *.pyc
 *.zip
+
+# Agent evaluation output (answers from local demo data)
+agent/eval/results/
+
+# AWS SAM build output
+.aws-sam/

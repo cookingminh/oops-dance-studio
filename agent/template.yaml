@@ -1,0 +1,141 @@
+# Oops Assistant on AWS, as code (AWS SAM). One file = the whole stateless part of the system:
+# both Lambdas, their IAM permissions, the chat API and the log groups.
+#
+#   sam validate --lint      check the file
+#   sam build                prepare the code folders
+#   sam deploy --guided      first time; afterwards just: sam deploy
+#
+# Stateful pieces stay outside on purpose (S3 bucket, Knowledge Base, S3 Vectors, SSM values):
+# they hold data, and a stack update must never be able to delete them by accident.
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Oops Assistant - customer-support agent (Lambda + Bedrock) and knowledge sync
+
+Parameters:
+  KnowledgeBaseId:
+    Type: String
+    Default: T15OR6UACP
+  KnowledgeBucket:
+    Type: String
+    Default: oops-knowledge-063330696503
+  AllowedOrigins:
+    Type: CommaDelimitedList
+    Default: http://localhost:5173
+    Description: Websites allowed to call the chat API from a browser (add the Vercel domain later)
+  HaikuProfileId:
+    Type: String
+    Default: au.anthropic.claude-haiku-4-5-20251001-v1:0
+  HaikuModelId:
+    Type: String
+    Default: anthropic.claude-haiku-4-5-20251001-v1:0
+
+Globals:
+  Function:
+    Runtime: python3.15
+    Architectures: [arm64]
+    Timeout: 60
+
+Resources:
+  # ---------------------------------------------------------------- chat API (API Gateway, HTTP API)
+  ChatApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: !Ref AllowedOrigins
+        AllowMethods: [POST]
+        AllowHeaders: [authorization, content-type]
+        MaxAge: 300
+      DefaultRouteSettings:            # throttling: spam gets 429 before it costs anything
+        ThrottlingRateLimit: 2
+        ThrottlingBurstLimit: 5
+
+  # ---------------------------------------------------------------- the agent
+  AgentFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-agent
+      CodeUri: lambda_src/
+      Handler: lambda_function.lambda_handler
+      MemorySize: 256
+      Policies:                        # SAM adds the basic logging role by itself
+        - Statement:
+            - Sid: InvokeHaikuViaProfile
+              Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${HaikuProfileId}
+            - Sid: InvokeHaikuFoundationModels   # the au. profile routes to these two regions
+              Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource:
+                - !Sub arn:aws:bedrock:ap-southeast-2::foundation-model/${HaikuModelId}
+                - !Sub arn:aws:bedrock:ap-southeast-4::foundation-model/${HaikuModelId}
+            - Sid: RetrieveKnowledge
+              Effect: Allow
+              Action: bedrock:Retrieve
+              Resource: !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:knowledge-base/${KnowledgeBaseId}
+            - Sid: ReadAgentConfig             # exactly these parameters, not /oops/*
+              Effect: Allow
+              Action: ssm:GetParameter
+              Resource:
+                - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/oops/supabase-url
+                - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/oops/supabase-anon-key
+                - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/oops/knowledge-base-id
+                - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/oops/ai-bot-email
+                - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/oops/ai-bot-password
+      Events:
+        Chat:                          # = route POST /chat on ChatApi, plus the permission to call this Lambda
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ChatApi
+            Path: /chat
+            Method: POST
+
+  AgentLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AgentFunction}
+      RetentionInDays: 30
+
+  # ---------------------------------------------------------------- knowledge sync (Supabase webhook -> S3 -> KB)
+  KbSyncFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-kb-sync
+      CodeUri: kb_sync/
+      Handler: lambda_function.lambda_handler
+      MemorySize: 128
+      ReservedConcurrentExecutions: 2  # a flood cannot starve the agent or run up the bill
+      FunctionUrlConfig:
+        AuthType: NONE                 # public address; the x-webhook-secret header is checked in code
+      Policies:
+        - Statement:
+            - Sid: WritePublishedKnowledge
+              Effect: Allow
+              Action: [s3:PutObject, s3:DeleteObject]
+              Resource: !Sub arn:aws:s3:::${KnowledgeBucket}/published/*
+            - Sid: StartKnowledgeSync
+              Effect: Allow
+              Action: bedrock:StartIngestionJob
+              Resource: !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:knowledge-base/${KnowledgeBaseId}
+            - Sid: ReadKbSyncConfig
+              Effect: Allow
+              Action: ssm:GetParameter
+              Resource:
+                - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/oops/kb-sync-secret
+                - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/oops/knowledge-base-id
+                - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/oops/kb-published-data-source-id
+
+  KbSyncLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${KbSyncFunction}
+      RetentionInDays: 30
+
+Outputs:
+  ChatApiUrl:
+    Description: VITE_AGENT_API_URL for the frontend (no /chat at the end)
+    Value: !Sub https://${ChatApi}.execute-api.${AWS::Region}.amazonaws.com
+  AgentFunctionName:
+    Value: !Ref AgentFunction
+  KbSyncFunctionName:
+    Value: !Ref KbSyncFunction

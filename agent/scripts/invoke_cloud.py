@@ -3,6 +3,7 @@
 Reads agent/.env.cloud. Usage: python scripts/invoke_cloud.py "Hôm nay mình có lớp nào?"
 """
 import json
+import os
 import sys
 import urllib.request
 from pathlib import Path
@@ -26,7 +27,7 @@ with urllib.request.urlopen(req, timeout=10) as resp:
 
 question = " ".join(sys.argv[1:]) or "Mình đang học những lớp nào?"
 lam = boto3.Session(profile_name="oops", region_name="ap-southeast-2").client("lambda")
-resp = lam.invoke(FunctionName="oops-agent", Payload=json.dumps({"question": question, "access_token": token}).encode())
+resp = lam.invoke(FunctionName=os.environ.get("OOPS_AGENT_FUNCTION", "oops-agent"), Payload=json.dumps({"question": question, "access_token": token}).encode())
 result = json.loads(resp["Payload"].read())
 if resp.get("FunctionError"):
     print("LAMBDA ERROR:", json.dumps(result, ensure_ascii=False, indent=2))
