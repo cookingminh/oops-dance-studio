@@ -290,26 +290,19 @@ The support chat's assistant (`agent/`: a Lambda behind API Gateway, `agent/docs
 at any hour, and hands conversations to staff. The database side is migration `20261117003500_support_assistant.sql`
 (api-contract §3 Support chat). Until a bot is set up, the chat works as before: staff only, within the studio's hours.
 
-1. **The bot account, in one step**: make a password on your machine (`openssl rand -base64 24`), then in the SQL editor:
-   ```sql
-   select private.ai_create_bot('oopsdancestudio+assistant@gmail.com', '<the password>');
-   ```
-   It makes the sign-in account (email confirmed, named "Trợ lý Oops"), gives it role `bot` (only the SQL editor can
-   give or take it) and switches the assistant on; `support_ai_reply` accepts only this account. An email that already
-   has an account is refused (an existing account made for it: `select private.ai_set_bot('<its user id>');`). The
-   password goes nowhere else but AWS: never into git or a chat.
-2. **The agent**: the same email and password in SSM, `/oops/ai-bot-email` and `/oops/ai-bot-password` (SecureString);
-   the Lambda signs in with them and is reached at `<API Gateway URL>/chat`. API Gateway allows the site's origin
-   (CORS: `POST`, headers `authorization`, `content-type`).
-3. **Frontend**: `VITE_AGENT_API_URL=<API Gateway URL>` in the host's environment (Vercel), then redeploy.
+1. **The bot account**: Dashboard → Authentication → Users → Add user: an email of its own (e.g. `assistant@…`), a long
+   random password, auto-confirm. Make a new account for it, never someone's (no classes, bookings or staff role).
+2. **Give it the role**: in the SQL editor, `select private.ai_set_bot('<its user id>');`. It becomes role `bot` (only the
+   SQL editor can give or take it) and is the one account `support_ai_reply` accepts. Its name shows on the Activity
+   page when it hands a chat over.
+3. **The agent**: the Lambda signs in as the bot (its email and password stay in AWS) and is reached at
+   `<API Gateway URL>/chat`. API Gateway allows the site's origin (CORS: `POST`, headers `authorization`,
+   `content-type`).
+4. **Frontend**: `VITE_AGENT_API_URL=<API Gateway URL>` in the host's environment (Vercel), then redeploy.
 
 Check: `support_status()` returns `"assistant": true`; a question in the chat shows "The assistant is replying…", then
 the reply. Switch it off with `select private.ai_set_bot(null);` (back to staff only and the studio's hours), or by
 unsetting `VITE_AGENT_API_URL`.
-
-Locally: `select private.ai_create_bot('assistant@demo.oopsdance.test', 'OopsDemo@2026');` (not in the seed, so
-`supabase db reset` leaves the chat without an assistant; `support-assistant.spec.js` makes its own bot and puts the
-local one back).
 
 ## Turning the demo project into production
 

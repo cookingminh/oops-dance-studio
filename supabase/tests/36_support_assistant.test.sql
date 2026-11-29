@@ -9,7 +9,7 @@
 -- Independent of the time of day: the hours are set inside the test, and the job gets the transaction's time.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(72);
+select plan(64);
 
 create schema tests;
 create function tests.create_user(p_id uuid, p_email text, p_role public.app_role, p_name text)
@@ -300,28 +300,6 @@ update public.support_threads set status = 'closed', closed_at = now(), closed_b
 select tests.login_as('00000000-0000-4000-b000-000000000365');
 select is(public.support_ai_reply(tests.latest_thread('00000000-0000-4000-b000-000000000368'),
   tests.last_asked(tests.latest_thread('00000000-0000-4000-b000-000000000368')), 'Hello?'), 'skipped', 'a closed chat: skipped');
-
--- ---------------------------------------------------------------------------
--- The account in one step (migration 20261117003600): private.ai_create_bot in the SQL editor
--- ---------------------------------------------------------------------------
-select tests.login_as('00000000-0000-4000-b000-000000000362');
-select throws_ok($$ select private.ai_create_bot('ai-new-bot@test.local', 'a long enough password') $$, '42501', null,
-  'an admin cannot make the bot from the app');
-select tests.logout();
-select throws_ok($$ select private.ai_create_bot('ai-new-bot@test.local', 'short') $$, 'P0001',
-  'INVALID_INPUT: a password of at least 12 characters', 'the bot needs a real password');
-select throws_ok($$ select private.ai_create_bot('not an email', 'a long enough password') $$, 'P0001',
-  'INVALID_INPUT: an email for the assistant''s account', 'and an email');
-select throws_like($$ select private.ai_create_bot('AI-A@test.local', 'a long enough password') $$,
-  'INVALID_STATE: ai-a@test.local already has an account%', 'someone''s account is never taken over');
-create temp table new_bot as select private.ai_create_bot(' AI-New-Bot@test.local ', 'a long enough password') as id;
-select is((select role::text || ' · ' || full_name || ' · ' || email from public.profiles where id = (select id from new_bot)),
-  'bot · Trợ lý Oops · ai-new-bot@test.local', 'one call makes the account, as the bot');
-select is(private.ai_bot(), (select id from new_bot), 'and switches the assistant on with it');
-select ok((select u.email_confirmed_at is not null and u.encrypted_password = extensions.crypt('a long enough password', u.encrypted_password)
-             from auth.users u where u.id = (select id from new_bot)), 'it signs in with that password (confirmed)');
-select is((select provider || ' · ' || (identity_data ->> 'email') from auth.identities where user_id = (select id from new_bot)),
-  'email · ai-new-bot@test.local', 'by email');
 
 select * from finish();
 rollback;
