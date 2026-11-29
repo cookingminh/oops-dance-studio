@@ -1,4 +1,4 @@
-"""oops-kb-sync: keep the Bedrock Knowledge Base in step with the knowledge_articles table.
+"""kb-sync: keep the Bedrock Knowledge Base in step with the knowledge_articles table.
 
 Supabase Database Webhook (INSERT / UPDATE / DELETE on knowledge_articles)
   -> this Lambda's Function URL, with the shared secret in the x-webhook-secret header

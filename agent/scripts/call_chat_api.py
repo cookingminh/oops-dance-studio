@@ -18,7 +18,7 @@ from pathlib import Path
 
 import boto3
 
-API_NAME = os.environ.get("OOPS_API_NAME", "oops-agent-api")  # SAM stack: oops-assistant
+API_NAME = os.environ.get("OOPS_API_NAME", "oops-assistant")  # the SAM stack's HTTP API
 session = boto3.Session(profile_name="oops", region_name="ap-southeast-2")
 api = next(a for a in session.client("apigatewayv2").get_apis()["Items"] if a["Name"] == API_NAME)
 url = api["ApiEndpoint"] + "/chat"

@@ -1,0 +1,15 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "oops-assistant"
+resolve_s3 = true
+s3_prefix = "oops-assistant"
+region = "ap-southeast-2"
+profile = "oops"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+parameter_overrides = "KnowledgeBaseId=\"T15OR6UACP\" KnowledgeBucket=\"oops-knowledge-063330696503\" AllowedOrigins=\"http://localhost:5173\" HaikuProfileId=\"au.anthropic.claude-haiku-4-5-20251001-v1:0\" HaikuModelId=\"anthropic.claude-haiku-4-5-20251001-v1:0\""
+image_repositories = []
+
+[default.global.parameters]
+region = "ap-southeast-2"

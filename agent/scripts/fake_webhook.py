@@ -1,4 +1,4 @@
-"""Send a fake Supabase webhook to the oops-kb-sync Function URL, as Supabase would.
+"""Send a fake Supabase webhook to the kb-sync Function URL, as Supabase would.
 
 Usage:
   python scripts/fake_webhook.py publish     # writes published/test-webhook-article.md and starts a sync
@@ -6,6 +6,7 @@ Usage:
   python scripts/fake_webhook.py badsecret   # must answer 401
 """
 import json
+import os
 import sys
 import urllib.error
 import urllib.request
@@ -13,7 +14,7 @@ import urllib.request
 import boto3
 
 session = boto3.Session(profile_name="oops", region_name="ap-southeast-2")
-url = session.client("lambda").get_function_url_config(FunctionName="oops-kb-sync")["FunctionUrl"]
+url = session.client("lambda").get_function_url_config(FunctionName=os.environ.get("OOPS_KB_SYNC_FUNCTION", "oops-assistant-kb-sync"))["FunctionUrl"]
 secret = session.client("ssm").get_parameter(Name="/oops/kb-sync-secret", WithDecryption=True)["Parameter"]["Value"]
 
 article = {"id": 999999, "slug": "test-webhook-article", "title": "Bài thử webhook", "category": "faq",

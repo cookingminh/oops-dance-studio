@@ -61,7 +61,7 @@ if status >= 400:
     sys.exit(1)
 
 api = next(a for a in boto3.Session(profile_name="oops", region_name="ap-southeast-2")
-           .client("apigatewayv2").get_apis()["Items"] if a["Name"] == os.environ.get("OOPS_API_NAME", "oops-agent-api"))
+           .client("apigatewayv2").get_apis()["Items"] if a["Name"] == os.environ.get("OOPS_API_NAME", "oops-assistant"))
 started = time.time()
 status, body = call("POST", api["ApiEndpoint"] + "/chat", {"thread_id": thread_id}, token)
 print(f"POST /chat: {status} {body}  ({time.time() - started:.1f}s)")
@@ -74,4 +74,4 @@ for _ in range(15):  # the reply is in the database already; poll briefly in cas
         break
     time.sleep(2)
 else:
-    print("No assistant message yet: check aws logs tail /aws/lambda/oops-agent")
+    print("No assistant message yet: check aws logs tail /aws/lambda/oops-assistant-agent")

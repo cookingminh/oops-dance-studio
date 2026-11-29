@@ -17,7 +17,7 @@ Supabase (PostgreSQL, row-level security, Realtime, Database Webhooks) · React
 flowchart LR
     C["Customer<br/>React app"] -->|"1 support_send"| DB[("Supabase<br/>Postgres + RLS")]
     C -->|"2 POST /chat + JWT"| GW["API Gateway<br/>HTTP API"]
-    GW --> A["Lambda<br/>oops-agent"]
+    GW --> A["Lambda<br/>oops-assistant-agent"]
     A -->|"3 verify token,<br/>read history as the customer"| DB
     A -->|"4 Converse + tools"| B["Bedrock<br/>Claude Haiku 4.5"]
     A -->|"Retrieve top 3"| KB["Bedrock<br/>Knowledge Base"]
@@ -25,7 +25,7 @@ flowchart LR
     DB -->|"6 Realtime"| C
 
     S["Staff<br/>admin page"] -->|"publish article"| DB
-    DB -->|"Database Webhook<br/>+ shared secret"| K["Lambda<br/>oops-kb-sync"]
+    DB -->|"Database Webhook<br/>+ shared secret"| K["Lambda<br/>oops-assistant-kb-sync"]
     K -->|"published/*.md"| S3[("S3")]
     K -->|"StartIngestionJob"| KB
     S3 --> KB
@@ -37,7 +37,7 @@ security applies), runs the agent loop on Bedrock, and writes the reply through 
 it to the screen.
 
 **Knowledge flow:** staff publish or unpublish an article on the admin page. A Supabase Database Webhook sends
-the row to `oops-kb-sync`, which writes or removes the markdown file in S3 and starts re-indexing. Drafts never
+the row to the kb-sync Lambda, which writes or removes the markdown file in S3 and starts re-indexing. Drafts never
 leave Supabase.
 
 ### Where answers come from
@@ -109,7 +109,7 @@ python eval/run_eval.py --group knowledge   # one group after a change
 
 | Concern | Control |
 |---|---|
-| Spam and runaway cost | API Gateway throttling (2 req/s, burst 5); reserved concurrency 2 on `oops-kb-sync`; AWS Budget alert |
+| Spam and runaway cost | API Gateway throttling (2 req/s, burst 5); reserved concurrency 2 on the kb-sync Lambda; AWS Budget alert |
 | Fake webhook calls | Shared secret in `x-webhook-secret`, compared in constant time; 401 before touching S3 |
 | Leaked secrets | Secrets live in SSM SecureString only, never in git, the frontend or chat. Rotate with `put-parameter --overwrite`; no redeploy |
 | Too-broad permissions | One IAM role per function: the agent can invoke one model, query one knowledge base and read five named parameters; the sync function can only write under `published/` |
@@ -126,7 +126,7 @@ secrets. Deleting or rebuilding the stack can never wipe the knowledge or the se
 ```bash
 sam validate --lint
 sam build
-sam deploy            # shows a change set (what will be created, changed or removed) before applying
+sam deploy            # stack oops-assistant (settings in samconfig.toml); shows a change set (what will be created, changed or removed) before applying
 ```
 
 ## Local development
@@ -158,7 +158,7 @@ frontend contract).
 - [x] Evaluation harness
 - [x] Staff-edited knowledge synced by webhook
 - [x] Live support chat through API Gateway, with staff handoff
-- [ ] Move the console-built resources to the SAM stack
+- [x] Infrastructure as code: one SAM stack replaced the console-built Lambdas, roles and API
 - [ ] Nightly reconciliation between Supabase and S3 (catches missed webhooks)
 - [ ] Multi-turn eval cases and an LLM-as-judge check for answer quality
 - [ ] CI/CD: GitHub Actions with OIDC (no long-lived AWS keys)
