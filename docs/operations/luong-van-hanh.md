@@ -570,7 +570,8 @@ Trợ lý chỉ dùng tài liệu **Đã đăng**; **Nháp** là đang viết.
   từ app nên luôn đúng; giá hay chính sách đổi thì sửa trong app (*Đặt phòng*, *Lớp học*).
 - **Cách viết**: mỗi tài liệu một chủ đề; câu ngắn, đúng sự thật; khách đọc được câu trả lời của trợ lý nên không ghi
   thông tin nội bộ.
-- **Mẫu**: tài liệu mới có khung *Bắt đầu từ mẫu* (Quy định có tiền, Câu khách hay hỏi, Giới thiệu một lớp, Nội quy).
+- **Mẫu**: tài liệu mới có khung *Bắt đầu từ mẫu* (Quy định của studio, Câu khách hay hỏi, Giới thiệu một lớp, Nội quy).
+  Không mẫu nào hỏi giá, lịch học hay mức hoàn tiền: những số đó trợ lý tự lấy từ app.
   Chọn mẫu là loại tài liệu tự chọn theo; chỗ **tô vàng** `{{…}}` là chỗ cần điền, bấm vào là chọn cả chỗ đó. Còn
   chỗ tô vàng thì **không đăng được** (lưu nháp thì được).
 - **Soạn trực quan**: thanh nút (đậm, nghiêng, link, tiêu đề mục, tiêu đề nhỏ, danh sách, đánh số, bảng, ghi chú nổi

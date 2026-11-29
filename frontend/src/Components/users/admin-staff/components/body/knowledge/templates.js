@@ -1,6 +1,8 @@
 // Ready-made articles to fill in, one per kind. {{…}} marks a blank: the editor highlights it and selects it on a click,
 // and an article can't be published while one is left (knowledgeModel.js). The texts are Vietnamese, as the articles
 // are; their names and hints are English i18n keys.
+// None asks for prices, times, free rooms or refunds: the assistant reads those from the app, always up to date
+// (guides/knowledge.jsx says so to staff).
 
 export const BLANK = /\{\{[^{}\n]{1,80}\}\}/g;
 export const blanksIn = (text) => (text.match(BLANK) ?? []).length;
@@ -9,17 +11,15 @@ export const TEMPLATES = [
     {
         key: 'policy',
         category: 'policy',
-        label: 'A rule with money in it',
-        hint: 'Cancelling, refunds, deposits',
-        titleHint: 'As a customer would ask it: “How much back if I cancel?”',
-        body: `Áp dụng cho {{ai, việc gì: ví dụ khách thuê phòng tập}}.
+        label: 'A studio rule',
+        hint: 'Coming late, filming in class, things left behind',
+        titleHint: 'As a customer would ask it: “Can I film the class?”',
+        body: `Áp dụng cho {{ai, việc gì: ví dụ học viên các lớp}}.
 
 ## Quy định
 
-| Huỷ trước giờ bắt đầu | Được hoàn |
-| - | - |
-| {{trên 24 giờ}} | {{100% tiền cọc}} |
-| {{dưới 24 giờ}} | {{50% tiền cọc}} |
+- {{Quy định chính, viết thành câu ngắn}}
+- {{Quy định tiếp theo}}
 
 ## Cách làm
 
@@ -36,7 +36,7 @@ export const TEMPLATES = [
         label: 'A question customers ask',
         hint: 'A short answer, then the details',
         titleHint: 'The question, as customers ask it: “Can I park my motorbike?”',
-        body: `{{Trả lời ngắn trong 1–2 câu: có hay không, bao nhiêu tiền, ở đâu.}}
+        body: `{{Trả lời ngắn trong 1–2 câu: có hay không, ở đâu, làm thế nào.}}
 
 ## Chi tiết
 
@@ -51,19 +51,13 @@ export const TEMPLATES = [
         key: 'class',
         category: 'class',
         label: 'About a class',
-        hint: 'Who it is for, times, price, what to bring',
+        hint: 'Who it is for, what it teaches, what to bring',
         titleHint: 'For example: “What does the K-pop Dance class learn?”',
         body: `Lớp {{tên lớp}} dành cho {{ai: người mới, người đã học vài tháng…}}.
 
-## Lịch học
+## Học gì
 
-| Ngày | Giờ | Nơi học |
-| - | - | - |
-| {{Thứ Hai}} | {{18:30–19:45}} | {{địa chỉ}} |
-
-## Học phí
-
-{{Số tiền}} cho {{số buổi}} buổi.
+{{Phong cách, mỗi khoá học gì, một buổi học diễn ra thế nào}}
 
 ## Cần chuẩn bị
 

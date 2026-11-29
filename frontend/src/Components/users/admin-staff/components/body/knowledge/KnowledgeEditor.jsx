@@ -317,7 +317,7 @@ const KnowledgeEditor = ({ id = null }) => {
                         <div className="kbFormTop">
                             <Input
                                 label={t('Article title')}
-                                description={t(template?.titleHint ?? 'As a customer would ask it: “How much back if I cancel?”')}
+                                description={t(template?.titleHint ?? 'As a customer would ask it: “What should I bring to class?”')}
                                 value={draft.title}
                                 onValueChange={(title) => change({ title })}
                                 maxLength={TITLE_MAX}

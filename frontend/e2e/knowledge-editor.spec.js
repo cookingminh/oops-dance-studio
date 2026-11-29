@@ -390,8 +390,9 @@ test('templates: pick one, fill its highlighted blanks (a click selects one); pu
     await expect(page.locator('.kbEditorTitle .kbPill')).toHaveText('Published');
     expect(await bodyOf(id)).toBe('Có, gửi xe máy miễn phí ở tầng hầm.\n\n## Chi tiết\n\n- Xe máy: tầng hầm\n- Ô tô: không có chỗ\n\n## Cần hỏi thêm\n\nHỏi lễ tân.');
 
-    // Every template opens as it looks, with nothing only Markdown can show.
-    for (const name of ['A rule with money in it', 'About a class', 'House rules']) {
+    // Every template opens as it looks, with nothing only Markdown can show, and asks for no price, time or refund:
+    // the assistant reads those from the app.
+    for (const name of ['A studio rule', 'About a class', 'House rules']) {
         await page.goto('/admin/knowledge/new');
         // The template picked the time before is an unsaved draft: asked about, and thrown away.
         await expect(page.locator('.kbTemplates, [role="dialog"]').first()).toBeVisible();
@@ -399,6 +400,8 @@ test('templates: pick one, fill its highlighted blanks (a click selects one); pu
         await page.getByRole('region', { name: 'Start from a template' }).getByRole('button', { name: new RegExp(name) }).click();
         await expect(text().locator('.kbBlank').first()).toBeVisible();
         await expect(page.locator('.kbForm .kbNotice')).toHaveCount(0);
+        await expect(text()).not.toContainText(/học phí|lịch học|hoàn|cọc|\d{1,2}:\d{2}/i);
+        await expect(text().locator('table')).toHaveCount(0);
     }
     await page.getByRole('button', { name: 'Discard changes' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Discard it' }).click();
