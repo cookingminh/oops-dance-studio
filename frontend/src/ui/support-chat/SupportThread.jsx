@@ -202,6 +202,21 @@ const SupportThread = ({ threadId, askFirst = false, status, userId, onChanged, 
         const list = listRef.current;
         if (list) list.scrollTop = list.scrollHeight;
     }, [messages?.length, thread?.status, typing, assistantTyping, Markdown]);
+    // What sits under the list can grow (the text box with a long message, "End this chat?", the closed note and its
+    // button): when the list gets shorter while it shows the newest message, it keeps showing it.
+    const listShown = Boolean(messages);
+    useEffect(() => {
+        const list = listRef.current;
+        if (!list || typeof ResizeObserver === 'undefined') return undefined;
+        let height = list.clientHeight;
+        const observer = new ResizeObserver(() => {
+            const atBottom = list.scrollHeight - list.scrollTop - height < 24;
+            if (list.clientHeight < height && atBottom) list.scrollTop = list.scrollHeight;
+            height = list.clientHeight;
+        });
+        observer.observe(list);
+        return () => observer.disconnect();
+    }, [listShown]);
 
     const send = async ({ body, file }) => {
         try {

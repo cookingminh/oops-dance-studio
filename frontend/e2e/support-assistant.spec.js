@@ -320,6 +320,37 @@ test('a person ends their own chat, paused at night and taken by staff, then ask
     }
 });
 
+test('a long chat keeps its newest line in view while ending it: above the question, then above "Ask a new question"', async ({ browser }) => {
+    setHours('open');
+    const person = await signUp('long');
+    const tab = await browser.newPage();
+    try {
+        await login(tab, person.email);
+        await tab.locator('.supportBubble').click();
+        await ask(tab, 'Classes & schedule', 'Lớp Newbie học thử được không ạ?');
+        await expect(panelOf(tab).locator('.supportMsg.is-ai')).toHaveCount(1);
+        const theirs = calls[calls.length - 1].threadId;
+        // Enough messages to scroll.
+        for (const line of ['Được bạn nhé.', 'Bạn muốn đi tối thứ Tư hay thứ Sáu?', 'Bạn mang giày đế mềm nhé.', 'Hẹn gặp bạn ở lớp!']) {
+            const sent = await rpc(await staffJwt(), 'support_send', { p_thread: theirs, p_body: line });
+            expect(sent.status, JSON.stringify(sent.data)).toBe(200);
+        }
+        const panel = panelOf(tab);
+        await expect(panel.locator('.supportMsg.is-staff:not(.is-ai)')).toHaveCount(4);
+        // The question takes more room than the text box did: the newest message stays in view above it.
+        await expect(panel.getByText('Hẹn gặp bạn ở lớp!')).toBeInViewport({ ratio: 1 });
+        await panel.getByRole('button', { name: 'End chat' }).click();
+        await expect(panel.getByRole('group', { name: 'End this chat?' })).toBeVisible();
+        await expect(panel.getByText('Hẹn gặp bạn ở lớp!')).toBeInViewport({ ratio: 1 });
+        await panel.getByRole('group', { name: 'End this chat?' }).getByRole('button', { name: 'Yes, end it' }).click();
+        // So do the closed note and its button.
+        await expect(panel.getByRole('button', { name: 'Ask a new question' })).toBeVisible();
+        await expect(panel.locator('.supportMsg.event-closed')).toBeInViewport({ ratio: 1 });
+    } finally {
+        await tab.close();
+    }
+});
+
 test('without a bot, the studio is offline at night as before', async ({ browser }) => {
     setHours('closed');
     dbSql('select private.ai_set_bot(null);');
